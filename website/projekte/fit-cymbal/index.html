@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FIT Bell-Rim Configurator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky instrument header with live readouts · stage (rotating top view + CAD section A–A) · control rack · spec-sheet dialog */
+:root{
+  --bg:#0B0C0E; --bg-2:#0f1013; --panel:#131417; --panel-2:#181a1e; --line:#24262b; --line-2:#34363c;
+  --fg:#EDE7DD; --muted:#a09889; --dim:#6e6a62;
+  --bronze:#C89B54; --gold:#E5C185; --bronze-deep:#6d4f25; --ink:#1a1208;
+  --ok:#8fbf9c;
+  --sans:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --r:6px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{margin:0;font:400 14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.brushed{background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.05) 1px 3px),
+  linear-gradient(100deg,#8a6430 0%,#C89B54 28%,#E5C185 48%,#b58744 70%,#7a5527 100%)}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(11,12,14,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1440px;margin:0 auto;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:16px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.mark{width:40px;height:40px;border-radius:50%;flex:none;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),0 0 0 1px var(--line-2)}
+.mark::after{content:"";position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f6dfae,#b58744 60%,#5c3f1a);box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.brand h1{margin:0;font:600 15px/1.2 var(--sans);letter-spacing:.02em}
+.brand h1 b{font-weight:700;color:var(--gold);letter-spacing:.14em;margin-right:6px}
+.brand p{margin:2px 0 0;font:500 10.5px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.readouts{display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--line-2);border-radius:var(--r);background:var(--bg-2)}
+.ro{padding:7px 16px 8px;border-left:1px solid var(--line);min-width:0}
+.ro:first-child{border-left:0}
+.ro .k{display:block;font:500 9.5px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ro .v{display:block;font:500 20px/1.25 var(--mono);color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ro .u{font-size:12px;color:var(--muted);margin-left:4px}
+.ro.hl .v{color:#fff1d2}
+@media (max-width:820px){
+  .readouts{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .ro:nth-child(3){border-left:0}
+  .ro:nth-child(n+3){border-top:1px solid var(--line)}
+  .ro .v{font-size:18px}
+}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1440px;margin:0 auto;padding-block:22px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:22px;align-items:start}
+@media (max-width:1060px){.layout{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.eyebrow{font:500 10px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--bronze)}
+
+/* ---------- stage ---------- */
+.stage{display:grid;gap:18px;min-width:0}
+.viewer-panel{padding:16px;display:grid;gap:14px;min-width:0;
+  background:radial-gradient(120% 80% at 50% 38%,#17181c 0%,var(--panel) 55%,#0e0f12 100%)}
+.vp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.vp-head .meta{font:400 11.5px/1.5 var(--mono);color:var(--muted)}
+.vp-head .meta b{color:var(--fg);font-weight:500}
+.tool{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--muted);font:500 11px/1 var(--mono);letter-spacing:.06em;cursor:pointer}
+.tool:hover{color:var(--fg);border-color:var(--bronze-deep)}
+.tool[aria-pressed="true"]{color:var(--gold);border-color:var(--bronze)}
+.viewer{position:relative;width:min(100%,620px);aspect-ratio:1/1;max-width:100%;margin:0 auto}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.tip{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 14px));padding:6px 9px;border-radius:5px;background:rgba(11,12,14,.92);border:1px solid var(--bronze-deep);font:500 11px/1.35 var(--mono);color:var(--gold);white-space:nowrap}
+.tip span{display:block;color:var(--muted);font-weight:400}
+.vhint{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font:400 11px/1 var(--mono);color:var(--dim);pointer-events:none}
+
+.playbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.btn-play{display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border-radius:8px;border:1px solid var(--bronze-deep);background:linear-gradient(180deg,#1d1a15,#141210);color:var(--gold);font:600 12.5px/1 var(--sans);letter-spacing:.03em;cursor:pointer;transition:border-color .15s,transform .08s}
+.btn-play:hover{border-color:var(--bronze)}
+.btn-play:active{transform:translateY(1px)}
+.btn-play svg{width:14px;height:14px;flex:none}
+.zones{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.zone{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font:500 11.5px/1 var(--mono);cursor:pointer}
+.zone i{width:8px;height:8px;border-radius:50%;background:var(--bronze-deep);box-shadow:0 0 0 2px rgba(200,155,84,.15)}
+.zone:hover,.zone.on{color:var(--gold);border-color:var(--bronze)}
+.zone.on i{background:var(--gold)}
+.synth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding-top:12px;gap:8px}
+.synth div{min-width:0}
+.synth .k{display:block;font:500 9.5px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.synth .v{font:500 13px/1.4 var(--mono);color:var(--fg)}
+@media (max-width:560px){.synth{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.cad{padding:14px 16px 12px;min-width:0}
+.cad-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cad-head h2{margin:0;font:600 13px/1.3 var(--sans);letter-spacing:.02em}
+.cad-head h2 .mono{color:var(--muted);font-weight:400;font-size:11.5px;margin-left:8px}
+.cad-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cad svg{display:block;width:100%;min-width:680px;height:auto}
+.cad .grid line{stroke:#1b1d21;stroke-width:1}
+.cad .axis{stroke:var(--dim);stroke-width:.8;stroke-dasharray:14 4 2 4;fill:none}
+.cad .base{stroke:#2c2e33;stroke-width:.8;stroke-dasharray:3 4;fill:none}
+.cad .prof{fill:url(#hatch);stroke:var(--gold);stroke-width:1.3;stroke-linejoin:round}
+.cad .hatch-bg{fill:#2a1f10}
+.cad .hatch-ln{stroke:var(--bronze);stroke-width:.9;opacity:.75}
+.cad .env{fill:none;stroke:var(--bronze);stroke-width:.9;stroke-dasharray:4 3;opacity:.8}
+.cad .dim{stroke:var(--muted);stroke-width:.8;fill:none}
+.cad .ext{stroke:#4a4741;stroke-width:.7;fill:none}
+.cad .lead{stroke:var(--bronze);stroke-width:.8;fill:none}
+.cad .dot{fill:var(--gold)}
+.cad text{font-family:var(--mono);font-size:11.5px;fill:var(--fg)}
+.cad .t-mut{fill:var(--muted)}
+.cad .t-gold{fill:var(--gold)}
+.cad .t-sm{font-size:10px}
+.cad .band{cursor:pointer}
+.cad .band rect{fill:#1b1a17;stroke:var(--line-2);stroke-width:.8;transition:fill .15s}
+.cad .band text{font-size:9.5px;fill:var(--muted);letter-spacing:.08em;pointer-events:none}
+.cad .band:hover rect,.cad .band.on rect{fill:#3a2b14;stroke:var(--bronze)}
+.cad .band:hover text,.cad .band.on text{fill:var(--gold)}
+.cad .arrow{fill:var(--muted)}
+
+/* ---------- controls ---------- */
+.rack{padding:6px 0;position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px)}
+@media (max-width:1060px){.rack{position:static}}
+.ctl{padding:16px 18px;border-top:1px solid var(--line);display:grid;gap:8px}
+.ctl:first-child{border-top:0}
+.ctl-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctl-h label,.ctl-h .lbl{font:600 12.5px/1.3 var(--sans);letter-spacing:.01em}
+.val{font:500 12px/1 var(--mono);color:var(--gold);white-space:nowrap}
+.ends{display:flex;justify-content:space-between;gap:10px;font:400 10.5px/1.3 var(--mono);color:var(--muted)}
+.ends span:last-child{text-align:right}
+.hint{margin:0;font:400 11.5px/1.45 var(--sans);color:var(--dim)}
+.hint b{color:var(--muted);font-weight:500}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:0;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--bronze) 0 var(--p),var(--line-2) var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;margin-top:-7px;border:1px solid #000;background:radial-gradient(circle at 35% 30%,#fff3d6 0,var(--gold) 30%,var(--bronze) 65%,var(--bronze-deep) 100%);box-shadow:0 0 0 4px rgba(200,155,84,.14)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line-2)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--bronze)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;border:1px solid #000;background:radial-gradient(circle at 35% 30%,#fff3d6 0,var(--gold) 30%,var(--bronze) 65%,var(--bronze-deep) 100%)}
+
+.seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+@media (max-width:420px){.seg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:grid;place-items:center;height:44px;border-radius:6px;border:1px solid var(--line-2);background:var(--panel-2);font:500 13px/1 var(--mono);color:var(--muted);text-align:center;transition:all .12s}
+.seg small{display:block;font:500 8.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;color:var(--dim)}
+.seg span>em{font-style:normal;display:block}
+.seg input:checked+span{color:var(--ink);border-color:var(--gold);background:linear-gradient(160deg,#f0d6a4,#C89B54 60%,#9d7436)}
+.seg input:checked+span small{color:#3b2a12}
+.seg input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+
+.waves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.waves label{cursor:pointer;position:relative}
+.waves input{position:absolute;opacity:0;pointer-events:none}
+.waves .card{display:grid;gap:6px;justify-items:center;padding:10px 6px 9px;border-radius:6px;border:1px solid var(--line-2);background:var(--panel-2);font:500 10.5px/1.25 var(--sans);color:var(--muted);text-align:center;transition:all .12s}
+.waves svg{width:48px;height:24px}
+.waves svg path{fill:none;stroke:currentColor;stroke-width:1.4}
+.waves input:checked+.card{color:var(--gold);border-color:var(--bronze);background:#1e1912}
+.waves input:focus-visible+.card{outline:2px solid var(--gold);outline-offset:2px}
+
+.engrave{display:flex;align-items:stretch;border:1px solid var(--line-2);border-radius:6px;background:var(--panel-2);overflow:hidden}
+.engrave span{display:grid;place-items:center;padding:0 10px;font:500 11px/1 var(--mono);color:var(--bronze);border-right:1px solid var(--line-2);white-space:nowrap;letter-spacing:.04em}
+.engrave input{flex:1;min-width:0;border:0;background:transparent;padding:11px 12px;font:500 13px/1.2 var(--mono);letter-spacing:.04em;outline:none}
+.engrave:focus-within{border-color:var(--bronze)}
+
+/* ---------- CTA ---------- */
+.cta{margin-top:22px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;padding:18px 20px}
+.cta .code{font:500 15px/1.4 var(--mono);color:var(--gold);overflow-wrap:anywhere}
+.cta .code small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.btn-main{border:0;border-radius:8px;padding:15px 22px;color:var(--ink);font:700 13.5px/1 var(--sans);letter-spacing:.03em;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 8px 24px rgba(200,155,84,.18)}
+.btn-main:hover{filter:brightness(1.07)}
+.btn-ghost{border:1px solid var(--line-2);border-radius:7px;padding:10px 14px;background:var(--panel-2);color:var(--fg);font:500 12px/1 var(--sans);cursor:pointer}
+.btn-ghost:hover{border-color:var(--bronze)}
+.foot{margin-top:18px;font:400 11px/1.6 var(--sans);color:var(--dim);max-width:900px}
+
+/* ---------- dialog ---------- */
+dialog{width:min(1000px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:1px solid var(--line-2);border-radius:12px;background:var(--panel);color:var(--fg)}
+dialog::backdrop{background:rgba(4,4,6,.72);backdrop-filter:blur(3px)}
+.sheet-h{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:20px 22px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.sheet-h h2{margin:6px 0 4px;font:600 22px/1.2 var(--mono);color:var(--gold);letter-spacing:.01em;overflow-wrap:anywhere}
+.sheet-h .sub{font:400 11.5px/1.5 var(--mono);color:var(--muted)}
+.sheet-body{padding:18px 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px}
+@media (max-width:720px){.sheet-body{grid-template-columns:minmax(0,1fr)}}
+.sheet-body h3{margin:0 0 8px;font:600 10.5px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--bronze)}
+.spec{width:100%;border-collapse:collapse;font-size:12.5px}
+.spec td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.spec td:first-child{color:var(--muted);padding-right:12px}
+.spec td:last-child{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.spec tr.sum td{border-bottom:0;border-top:1px solid var(--line-2);padding-top:8px;font-weight:600}
+.spec tr.sum td:last-child{color:var(--gold);font-size:14px}
+.notes{grid-column:1/-1;font:400 11.5px/1.6 var(--sans);color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.notes ul{margin:6px 0 0;padding-left:18px}
+.notes code{font-family:var(--mono);font-size:11px;color:var(--fg)}
+.inq{border-top:1px solid var(--line);padding:18px 22px 22px;display:grid;gap:12px}
+.inq h3{margin:0;font:600 10.5px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--bronze)}
+.inq-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:720px){.inq-grid{grid-template-columns:minmax(0,1fr)}}
+.field{display:grid;gap:5px;min-width:0}
+.field label{font:500 11px/1.2 var(--sans);color:var(--muted)}
+.field input,.field textarea{width:100%;border:1px solid var(--line-2);border-radius:6px;background:var(--panel-2);padding:9px 10px;font-size:13px;outline:none}
+.field input:focus,.field textarea:focus{border-color:var(--bronze)}
+.field textarea{resize:vertical;min-height:70px}
+#inqText{font-family:var(--mono);font-size:11.5px;line-height:1.5;min-height:180px}
+.row-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font:500 11.5px/1.3 var(--mono);color:var(--ok)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="mark brushed" aria-hidden="true"></div>
+      <div>
+        <h1><b>FIT</b>Bell-Rim Cymbal Configurator</h1>
+        <p>Wire-DED Bronze · Manufaktur Bayern</p>
+      </div>
+    </div>
+    <div class="readouts" aria-live="polite">
+      <div class="ro hl" title="Abgeschiedene Drahtlänge inkl. Bearbeitungszugabe, Draht Ø 1.0 mm"><span class="k">Wire Path Length</span><span class="v"><span id="roPath">–</span><span class="u">m</span></span></div>
+      <div class="ro" title="Fertiggewicht nach Bearbeitung"><span class="k">Gesamtgewicht</span><span class="v"><span id="roMass">–</span><span class="u">g</span></span></div>
+      <div class="ro" title="Modell-Grundton: Schalen-Ringmode, gekoppelt mit Platten-Grundmode, Massenbelag Schlagring"><span class="k">Grundfrequenz</span><span class="v"><span id="roF0">–</span><span class="u">Hz</span></span></div>
+      <div class="ro" title="Richtpreis-Schätzung aus Maschinenzeit, Draht, Drehen, Finish"><span class="k">Manufakturpreis</span><span class="v"><span id="roPrice">–</span><span class="u">€</span></span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <section class="stage" aria-label="Becken-Ansicht">
+      <div class="panel viewer-panel">
+        <div class="vp-head">
+          <div>
+            <div class="eyebrow">Draufsicht · live</div>
+            <div class="meta" id="vpMeta">–</div>
+          </div>
+          <button class="tool" id="spinBtn" type="button" aria-pressed="true">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M10 6a4 4 0 1 1-1.2-2.85M10 1.5v2.6H7.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+            Rotation
+          </button>
+        </div>
+        <div class="viewer" id="viewer">
+          <canvas id="cv" aria-label="Rotierendes Becken. Auf Center Bell, Bow oder Bell-Rim klicken, um anzuschlagen."></canvas>
+          <div class="tip" id="tip" hidden></div>
+          <div class="vhint">Klicken: Zone anschlagen · Ziehen: drehen</div>
+        </div>
+        <div class="playbar">
+          <button class="btn-play" type="button" data-mode="stick">
+            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 12 11 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.5" cy="2.5" r="1.6" fill="currentColor"/></svg>
+            Play Stick Hit
+          </button>
+          <button class="btn-play" type="button" data-mode="crash">
+            <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 9c2-1 4-1.4 6-1.4S11 8 13 9M3 6.5 1.5 4M7 5V2M11 6.5 12.5 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Play Crash
+          </button>
+          <button class="btn-play" type="button" data-mode="mallet">
+            <svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="9.5" cy="4.5" r="3" fill="currentColor"/><path d="M7.4 6.6 2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Play Mallet Swell
+          </button>
+        </div>
+        <div class="zones" role="group" aria-label="Spielzonen">
+          <button class="zone" type="button" data-zone="bell"><i></i>Center Bell</button>
+          <button class="zone" type="button" data-zone="bow"><i></i>Bow</button>
+          <button class="zone" type="button" data-zone="rim"><i></i>Bell-Rim</button>
+        </div>
+        <div class="synth" aria-label="Klangsynthese-Parameter">
+          <div><span class="k">Sustain T60</span><span class="v mono" id="syT">–</span></div>
+          <div><span class="k">Wash-Anteil</span><span class="v mono" id="syW">–</span></div>
+          <div><span class="k">Lowpass</span><span class="v mono" id="syL">–</span></div>
+          <div><span class="k">Schwebung</span><span class="v mono" id="syB">–</span></div>
+        </div>
+      </div>
+
+      <figure class="panel cad" style="margin:0">
+        <div class="cad-head">
+          <h2>Querschnitt A–A <span class="mono" id="cadSub">–</span></h2>
+          <button class="tool" id="exBtn" type="button" aria-pressed="true">Überhöht</button>
+        </div>
+        <div class="cad-scroll"><svg id="cadSvg" viewBox="0 0 1000 330" role="img" aria-label="CAD-Profil des Beckens"></svg></div>
+      </figure>
+    </section>
+
+    <aside class="panel rack" aria-label="Konfiguration">
+      <div class="ctl">
+        <div class="ctl-h"><span class="lbl" id="diaLbl">Durchmesser</span><span class="val" id="diaOut">–</span></div>
+        <div class="seg" role="radiogroup" aria-labelledby="diaLbl" id="diaSeg">
+          <label><input type="radio" name="dia" id="dia14" value="14"><span><em>14″</em></span></label>
+          <label><input type="radio" name="dia" id="dia16" value="16"><span><em>16″</em></span></label>
+          <label><input type="radio" name="dia" id="dia18" value="18" checked><span><em>18″</em></span></label>
+          <label><input type="radio" name="dia" id="dia20" value="20"><span><em>20″</em></span></label>
+          <label><input type="radio" name="dia" id="dia22" value="22"><span><em>22″</em></span></label>
+          <label><input type="radio" name="dia" id="dia40" value="40"><span><em>40″<small>Gong</small></em></span></label>
+        </div>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-h"><label for="rim">Bell-Rim Schlagring-Masse</label><output class="val" id="rimOut" for="rim">–</output></div>
+        <input type="range" id="rim" min="1.5" max="4.5" step="0.1" value="3.0">
+        <div class="ends"><span>Airy &amp; Fast</span><span>Deep Bell Sustain</span></div>
+        <p class="hint" id="rimHint">–</p>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-h"><label for="bow">Bogenwölbung (Bow Profile)</label><output class="val" id="bowOut" for="bow">–</output></div>
+        <input type="range" id="bow" min="0" max="100" step="1" value="55">
+        <div class="ends"><span>Flat &amp; Dark</span><span>High &amp; Cutting</span></div>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-h"><span class="lbl" id="waveLbl">Wave &amp; Surface</span><span class="val" id="waveOut">–</span></div>
+        <div class="waves" role="radiogroup" aria-labelledby="waveLbl">
+          <label><input type="radio" name="wave" id="waveSmooth" value="smooth"><span class="card"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 18 Q14 6 24 6 T46 18"/></svg>Classic Smooth</span></label>
+          <label><input type="radio" name="wave" id="waveConc" value="concentric" checked><span class="card"><svg viewBox="0 0 48 24" aria-hidden="true"><circle cx="24" cy="12" r="10" fill="none" stroke="currentColor"/><circle cx="24" cy="12" r="6.5" fill="none" stroke="currentColor"/><circle cx="24" cy="12" r="3" fill="none" stroke="currentColor"/></svg>Concentric Waves</span></label>
+          <label><input type="radio" name="wave" id="waveRad" value="radial"><span class="card"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12 Q5 6 8 12 T14 12 T20 12 T26 12 T32 12 T38 12 T44 12 T47 12"/></svg>Radial Wave Rim</span></label>
+        </div>
+        <div class="ctl-h" style="margin-top:8px"><label for="tex">Wire-DED Riefenstruktur</label><output class="val" id="texOut" for="tex">–</output></div>
+        <input type="range" id="tex" min="0" max="100" step="1" value="35">
+        <div class="ends"><span>Precision Lathed</span><span>Raw DED Texture</span></div>
+        <p class="hint" id="texHint">–</p>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-h"><label for="bell">Kuppen-Größe (Center Bell)</label><output class="val" id="bellOut" for="bell">–</output></div>
+        <input type="range" id="bell" min="0" max="100" step="1" value="50">
+        <div class="ends"><span>Dry Studio Bell</span><span>Heavy Live Bell</span></div>
+      </div>
+
+      <div class="ctl">
+        <div class="ctl-h"><label for="name">Lasergravur</label><span class="val" id="nameOut">–</span></div>
+        <div class="engrave"><span>Built for</span><input id="name" type="text" maxlength="26" autocomplete="off" spellcheck="false" value="Max Mustermann" placeholder="Name des Drummers"></div>
+        <p class="hint">Faserlaser-Gravur auf dem Bogen, Radius <b id="engR">–</b>. Beispielname, bitte ersetzen.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="panel cta">
+    <div class="code" id="ctaCode">–</div>
+    <button class="btn-main brushed" id="specBtn" type="button">Acoustic Spec-Sheet &amp; Anfrage generieren</button>
+  </section>
+
+  <p class="foot">Alle Werte sind Modellrechnungen für die Vorab-Konfiguration: Werkstoff-Annahme CuSn6-Draht (CW452K, ρ 8.80 g/cm³, E 118 GPa, ν 0.34), Draht Ø 1.0 mm. Grundfrequenz und Preis sind Schätzungen; das reale Becken wird nach der Fertigung vermessen. Der Klang wird im Browser per Web Audio API synthetisiert und ist eine Annäherung, keine Aufnahme.</p>
+</main>
+
+<dialog id="spec" aria-labelledby="specTitle">
+  <div class="sheet-h">
+    <div style="min-width:0">
+      <div class="eyebrow">Acoustic Spec-Sheet</div>
+      <h2 id="specTitle">–</h2>
+      <div class="sub" id="specSub">–</div>
+    </div>
+    <div class="row-btns">
+      <button class="btn-ghost" type="button" id="copySpec">Spec kopieren</button>
+      <button class="btn-ghost" type="button" id="closeSpec">Schließen</button>
+    </div>
+  </div>
+  <div class="sheet-body" id="specBody"></div>
+  <form class="inq" id="inqForm" novalidate>
+    <h3>Anfrage</h3>
+    <div class="inq-grid">
+      <div class="field"><label for="inqName">Name</label><input id="inqName" autocomplete="name"></div>
+      <div class="field"><label for="inqMail">E-Mail</label><input id="inqMail" type="email" autocomplete="email"></div>
+      <div class="field"><label for="inqUse">Einsatz</label><input id="inqUse" placeholder="z. B. Studio, Jazz-Ride, Live"></div>
+    </div>
+    <div class="field"><label for="inqNote">Anmerkung</label><textarea id="inqNote" rows="2" placeholder="Wunschtermin, Sonderwünsche, Referenzbecken"></textarea></div>
+    <div class="field"><label for="inqText">Anfrage-Text (wird aus Konfiguration und Feldern erzeugt)</label><textarea id="inqText" readonly></textarea></div>
+    <div class="row-btns">
+      <button class="btn-main brushed" type="submit">Anfrage-Text kopieren</button>
+      <span class="status" id="inqStatus" role="status"></span>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= constants & helpers ================= */
+const MAT = { name: 'CuSn6 (CW452K)', rho: 8.80, E: 118e9, nu: 0.34, wire: 1.0 };
+const HOLE = 6.5;                 // mm, Mittelloch-Radius (Ø 13 mm)
+const DEP_RATE = 0.6;             // kg/h abgeschiedene Bronze (Annahme, dünnwandige Präzisionsbahn)
+const RATE_DED = 110, RATE_LATHE = 85, RATE_FIN = 68, WIRE_EUR = 38, OVERHEAD = 1.30, ENGRAVE_EUR = 45;
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const nf = (v, d = 0) => {
+  const s = Math.abs(v).toFixed(d); const [i, f] = s.split('.');
+  return (v < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (f ? '.' + f : '');
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const WAVE_NAME = { smooth: 'Classic Smooth', concentric: 'Concentric Waves', radial: 'Radial Wave Rim' };
+const WAVE_CODE = { smooth: 'S', concentric: 'C', radial: 'R' };
+
+const S = { dia: 18, rim: 3.0, bow: 55, wave: 'concentric', texture: 35, bell: 50, name: 'Max Mustermann' };
+let G = null, AC_P = null, PR = null;
+
+/* ================= geometry model ================= */
+function zf(g, r) {
+  let z;
+  if (r <= g.rb) {
+    const u = r / g.rb, s = clamp((u - 0.32) / 0.68, 0, 1), sm = s * s * (3 - 2 * s);
+    z = g.hBow + g.Hb * (1 - sm);
+  } else {
+    const u = clamp((r - g.rb) / (g.R - g.rb), 0, 1);
+    z = g.hBow * Math.pow(1 - u, 1.25);
+    if (g.waveA) {
+      const x = r - g.rb;
+      if (x < g.waveSpan) z += g.waveA * Math.sin(TAU * x / g.waveL) * Math.pow(Math.sin(Math.PI * x / g.waveSpan), 0.7);
+    }
+    const r0 = g.R - g.wRim;
+    if (r > r0) { const v = (r - r0) / g.wRim; z -= g.lip * v * v; }
+  }
+  return z;
+}
+function tf(g, r) {
+  if (r < HOLE) return 0;
+  let t = g.tBell + (g.tBow - g.tBell) * smooth(0.75, 1.2, r / g.rb);
+  const u = clamp((r - g.rb) / (g.R - g.rb), 0, 1);
+  t *= 1 - 0.10 * u;
+  const rs = g.R - g.wRim * 1.4;
+  if (r > rs) { const v = clamp((r - rs) / (g.wRim * 0.9), 0, 1); t += (g.tRim - t) * v * v * (3 - 2 * v); }
+  const e = g.R - r, er = g.tRim * 0.5;
+  if (e < er) t *= 0.4 + 0.6 * Math.sqrt(Math.max(0, e / er));
+  return t;
+}
+
+function build() {
+  const R = S.dia * 25.4 / 2, gong = S.dia === 40;
+  const bellN = S.bell / 100, bowN = S.bow / 100, texN = S.texture / 100, rimN = (S.rim - 1.5) / 3;
+  const g = { R, gong, bellN, bowN, texN, rimN };
+  g.tBow = 0.62 + 0.024 * S.dia;
+  g.rb = R * (gong ? (0.10 + 0.08 * bellN) : (0.17 + 0.15 * bellN));
+  g.Hb = g.rb * (0.30 + 0.16 * bellN) * (gong ? 0.8 : 1);
+  g.tBell = g.tBow * (1.45 + 0.55 * bellN);
+  g.hBow = R * (0.035 + 0.085 * bowN);
+  g.wRim = clamp(R * 0.068, 10, 34);
+  g.tRim = S.rim;
+  g.lip = 0.5 * S.rim + 0.4;
+  g.waveSpan = R - g.wRim - g.rb;
+  g.waveA = S.wave === 'concentric' ? clamp(0.9 + 0.004 * R, 0.9, 2.6) : 0;
+  g.waveL = g.waveSpan / 6.5;
+  g.radialA = S.wave === 'radial' ? clamp(1.2 + 0.008 * R, 1.2, 5) : 0;
+  g.radialN = S.wave === 'radial' ? Math.round(S.dia * 0.75 + 2) : 0;
+  g.allow = 0.12 + 0.48 * (1 - texN);   // mm Bearbeitungszugabe je Seite
+
+  const N = 2400, dr = R / N, rRad = R - g.wRim * 2.2;
+  let V = 0, Ar = 0, Vrim = 0, Vbell = 0;
+  for (let i = 0; i < N; i++) {
+    const r = (i + 0.5) * dr; if (r < HOLE) continue;
+    const dz = (zf(g, r + dr / 2) - zf(g, r - dr / 2)) / dr;
+    let ds = dr * Math.sqrt(1 + dz * dz);
+    if (g.radialA && r > rRad) { const v = (r - rRad) / (R - rRad), a = g.radialA * v * v; ds *= 1 + Math.pow(a * g.radialN / r, 2) / 4; }
+    const t = tf(g, r), dV = TAU * r * t * ds;
+    V += dV; Ar += TAU * r * ds;
+    if (r > R - g.wRim) Vrim += dV; else if (r < g.rb) Vbell += dV;
+  }
+  g.V = V; g.A = Ar;
+  g.mass = V / 1000 * MAT.rho; g.mRim = Vrim / 1000 * MAT.rho; g.mBell = Vbell / 1000 * MAT.rho;
+  g.Vdep = V + 2 * g.allow * Ar; g.mDep = g.Vdep / 1000 * MAT.rho;
+  g.wireA = Math.PI / 4 * MAT.wire * MAT.wire;
+  g.path = g.Vdep / g.wireA / 1000;
+  g.H = g.hBow + g.Hb + g.tBell / 2;
+
+  // Modell-Grundton
+  const Rm = R / 1000, h = Math.max(g.hBow, 0.5) / 1000, t = g.tBow / 1000, rho = MAT.rho * 1000;
+  g.Rs = (Rm * Rm + h * h) / (2 * h);
+  g.cL = Math.sqrt(MAT.E / rho);
+  g.fRing = g.cL / (TAU * g.Rs);
+  const Dp = MAT.E * t ** 3 / (12 * (1 - MAT.nu ** 2));
+  g.fPlate = 9.084 / (TAU * Rm * Rm) * Math.sqrt(Dp / (rho * t));
+  let f0 = Math.sqrt(g.fPlate ** 2 + g.fRing ** 2);
+  g.load = 1 / Math.sqrt(1 + 0.9 * g.mRim / g.mass);
+  f0 *= g.load;
+  if (S.wave === 'concentric') f0 *= 1.05; else if (S.wave === 'radial') f0 *= 1.03;
+  g.f0 = f0;
+  G = g; AC_P = acoustics(g); PR = price(g);
+}
+
+function acoustics(g) {
+  const sizeN = (S.dia - 14) / 26;
+  const T = (2.0 + 0.32 * (S.dia - 14)) * (1 + 0.9 * g.rimN) * (1 - 0.22 * g.texN) * (S.wave === 'concentric' ? 0.93 : 1);
+  const bellAmt = clamp(0.18 + 0.55 * g.rimN + 0.35 * Math.min(1, sizeN * 2.2), 0, 1);
+  const wash = clamp(0.22 + 0.55 * (1 - g.bowN) + (S.wave === 'concentric' ? 0.16 : S.wave === 'radial' ? 0.24 : 0), 0.1, 1);
+  const beat = S.wave === 'smooth' ? 0.35 : S.wave === 'concentric' ? 1.4 : 2.8;
+  const beatDepth = S.wave === 'smooth' ? 0.25 : S.wave === 'concentric' ? 0.55 : 0.75;
+  const lpCut = 18000 * Math.pow(0.24, g.texN);
+  const fBell = g.f0 * (2.0 + 2.2 * (1 - g.bellN));
+  const washF = clamp(5200 * Math.pow(18 / S.dia, 0.6) * (0.8 + 0.4 * g.bowN), 1400, 9000);
+  return { T, bellAmt, wash, beat, beatDepth, lpCut, fBell, washF, f0: g.f0 };
+}
+
+function price(g) {
+  const depKg = g.mDep / 1000;
+  const dedH = depKg / DEP_RATE * (S.wave === 'smooth' ? 1 : S.wave === 'concentric' ? 1.08 : 1.12);
+  const latheH = (0.35 + 1.6 * (1 - g.texN)) * Math.pow(g.A / 164000, 0.8);
+  const finH = 2.5 * Math.pow(S.dia / 18, 0.7);
+  const items = [
+    ['Wire-DED Abscheidung', dedH, dedH * RATE_DED, `${nf(dedH, 1)} h × ${RATE_DED} €/h`],
+    ['Draht CuSn6 Ø 1.0 mm', depKg, depKg * WIRE_EUR, `${nf(depKg, 2)} kg × ${WIRE_EUR} €/kg`],
+    ['Drehen / Lathing', latheH, latheH * RATE_LATHE, `${nf(latheH, 1)} h × ${RATE_LATHE} €/h`],
+    ['Glühen, Entgraten, Abstimmung', finH, finH * RATE_FIN, `${nf(finH, 1)} h × ${RATE_FIN} €/h`],
+  ];
+  if (S.name.trim()) items.push(['Lasergravur', 1, ENGRAVE_EUR, 'pauschal']);
+  const cost = items.reduce((a, b) => a + b[2], 0);
+  const total = Math.round(cost * OVERHEAD / 10) * 10;
+  return { items, cost, total, dedH };
+}
+
+function hashCfg() {
+  const s = `${S.dia}|${S.rim.toFixed(1)}|${S.bow}|${S.wave}|${S.texture}|${S.bell}`;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const modelCode = () => `FIT BRC-${S.dia} // Path ${G.path.toFixed(1)}m`;
+const variantCode = () => `BRC-${S.dia}-R${S.rim.toFixed(1)}-B${String(S.bow).padStart(2, '0')}-${WAVE_CODE[S.wave]}${String(S.texture).padStart(2, '0')}-K${String(S.bell).padStart(2, '0')}`;
+const cfgId = () => 'CFG-' + hashCfg().toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
+
+/* ================= audio engine (Web Audio, additive + FM + filtered noise) ================= */
+let AC = null, bus, master, comp, outGain, revSend, NOISE = null;
+const voices = [];
+function audio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return AC; }
+  const Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return null;
+  AC = new Ctor();
+  bus = AC.createGain();
+  master = AC.createBiquadFilter(); master.type = 'lowpass'; master.Q.value = 0.4;
+  comp = AC.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 14; comp.ratio.value = 4; comp.attack.value = 0.002; comp.release.value = 0.3;
+  outGain = AC.createGain(); outGain.gain.value = 0.85;
+  bus.connect(master); master.connect(comp); comp.connect(outGain); outGain.connect(AC.destination);
+  // synthetic room (decaying stereo noise IR)
+  const conv = AC.createConvolver();
+  const len = Math.floor(AC.sampleRate * 2.6), ir = AC.createBuffer(2, len, AC.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch); let lp = 0;
+    for (let i = 0; i < len; i++) { const n = Math.random() * 2 - 1; lp += (n - lp) * 0.35; d[i] = lp * Math.pow(1 - i / len, 3.2) * (i < AC.sampleRate * 0.012 ? 0 : 1); }
+  }
+  conv.buffer = ir;
+  revSend = AC.createGain(); revSend.gain.value = 0.2;
+  master.connect(revSend); revSend.connect(conv); conv.connect(comp);
+  const nl = AC.sampleRate * 3; NOISE = AC.createBuffer(1, nl, AC.sampleRate);
+  const nd = NOISE.getChannelData(0); for (let i = 0; i < nl; i++) nd[i] = Math.random() * 2 - 1;
+  updateAudio();
+  return AC;
+}
+function updateAudio() {
+  if (!AC) return;
+  master.frequency.setTargetAtTime(AC_P.lpCut, AC.currentTime, 0.08);
+}
+
+const MODES = [1, 1.47, 1.93, 2.41, 2.86, 3.43, 3.97, 4.62, 5.31, 6.05, 6.93, 7.84, 8.95, 10.2, 11.6, 13.1];
+
+function playHit(zone, mode) {
+  const ac = audio(); if (!ac) return 0;
+  const P = AC_P, t = ac.currentTime + 0.012;
+  const isM = mode === 'mallet', isC = mode === 'crash';
+  const swell = isM ? 2.4 : 0;
+  const R = rng(hashCfg());
+  const T = P.T * (zone === 'bell' ? 0.8 : 1) * (isC ? 1.1 : 1);
+  const nyq = Math.min(19000, ac.sampleRate * 0.45);
+
+  while (voices.length >= 6) { const v = voices.shift(); try { v.gain.setTargetAtTime(0, ac.currentTime, 0.06); } catch (e) {} }
+
+  const vOut = ac.createGain(); vOut.gain.value = isM ? 0.9 : isC ? 0.95 : 0.85;
+  const env = ac.createGain();
+  if (isM) { env.gain.setValueAtTime(0.0001, t); env.gain.exponentialRampToValueAtTime(1, t + swell); }
+  const trem = ac.createGain(); trem.gain.value = 1;
+  const vLP = ac.createBiquadFilter(); vLP.type = 'lowpass'; vLP.Q.value = 0.3;
+  const mix = ac.createGain(); mix.gain.value = 0.5;
+  mix.connect(vLP); vLP.connect(trem); trem.connect(env); env.connect(vOut); vOut.connect(bus);
+  const bright = isC ? 1 : zone === 'bell' ? 0.85 : zone === 'rim' ? 0.7 : 0.8;
+  if (isM) {
+    vLP.frequency.setValueAtTime(700, t);
+    vLP.frequency.exponentialRampToValueAtTime(9000, t + swell);
+    vLP.frequency.setTargetAtTime(2600, t + swell, T / 4);
+    const lfo = ac.createOscillator(), ld = ac.createGain();
+    lfo.frequency.value = 11.5; ld.gain.value = 0.16; lfo.connect(ld); ld.connect(trem.gain);
+    lfo.start(t); lfo.stop(t + swell + 0.4);
+  } else {
+    vLP.frequency.setValueAtTime(2200 + 16000 * bright, t);
+    vLP.frequency.setTargetAtTime(2400 + 4200 * bright, t + 0.05, T / 4);
+  }
+
+  let tEnd = t;
+  const panner = p => { if (!ac.createStereoPanner) return null; const n = ac.createStereoPanner(); n.pan.value = p; return n; };
+  function partial(freq, amp, T60, o = {}) {
+    if (freq < 20 || freq > nyq || amp < 0.002) return;
+    const osc = ac.createOscillator(); osc.type = o.type || 'sine'; osc.frequency.value = freq;
+    const g = ac.createGain();
+    const att = isM ? 0.03 : (o.att || 0.0015);
+    const hold = t + att + (isM ? swell : 0);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(amp, t + att);
+    g.gain.setTargetAtTime(0, hold, Math.max(0.01, T60 / 6.91));
+    osc.connect(g);
+    const pn = panner(o.pan || 0); if (pn) { g.connect(pn); pn.connect(mix); } else g.connect(mix);
+    const stopAt = hold + T60 * 1.05 + 0.05;
+    osc.start(t); osc.stop(stopAt); tEnd = Math.max(tEnd, stopAt);
+  }
+  function beating(freq, amp, T60, pan) {
+    partial(freq, amp, T60, { pan });
+    partial(freq + P.beat * (0.6 + 0.8 * R()), amp * P.beatDepth, T60 * 0.95, { pan: -pan });
+  }
+  function noise(center, Q, amp, att, T60, type = 'bandpass') {
+    if (amp < 0.002) return;
+    const s = ac.createBufferSource(); s.buffer = NOISE; s.loop = true;
+    const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = Math.min(center, nyq); f.Q.value = Q;
+    const g = ac.createGain();
+    const a = isM ? swell : att, hold = t + a;
+    g.gain.setValueAtTime(0, t);
+    if (isM) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp, hold); }
+    else g.gain.linearRampToValueAtTime(amp, hold);
+    g.gain.setTargetAtTime(0, hold, Math.max(0.005, T60 / 6.91));
+    s.connect(f); f.connect(g); g.connect(mix);
+    const stopAt = hold + T60 * 1.05 + 0.05;
+    s.start(t, Math.random() * 2); s.stop(stopAt); tEnd = Math.max(tEnd, stopAt);
+  }
+
+  const f0 = P.f0;
+  // 1) Platten-/Schalenmoden (inharmonisch), Abklingzeit sinkt mit Frequenz
+  MODES.forEach((m, k) => {
+    const ratio = m * (1 + 0.018 * (R() - 0.5));
+    const f = f0 * ratio;
+    let a;
+    if (zone === 'rim' && !isC) a = (k === 0 ? 1 : 0.7 / (1 + 0.28 * k)) * (k < 4 ? 0.6 + 0.4 * P.bellAmt : 1);
+    else if (zone === 'bell') a = 0.28 / (1 + 0.4 * k);
+    else if (isC) a = 0.32 + 0.25 * (k / 15);
+    else a = 0.16 + 0.5 * (k / 15);
+    const Tk = T * Math.pow(1 / ratio, 0.55);
+    beating(f, a * 0.22, Tk, (R() - 0.5) * 0.7);
+  });
+  // 2) Glocken-Teiltöne des Schlagrings (singender Grundton)
+  if (zone === 'rim' || isM || isC) {
+    const k = isC ? 0.55 : isM ? 0.85 : 1.15;
+    [[1, 0.95], [2.0, 0.45], [2.39, 0.32], [3.01, 0.28], [4.03, 0.16], [5.04, 0.1]].forEach(([r, a], i) =>
+      beating(f0 * r * (1 + 0.004 * (R() - 0.5)), a * P.bellAmt * 0.3 * k, T * (1.25 - i * 0.08), (R() - 0.5) * 0.4));
+  }
+  // 3) Kuppen-Ton (Center Bell)
+  if (zone === 'bell') {
+    const lvl = 0.6 + 0.4 * G.bellN;
+    [[1, 1], [1.59, 0.6], [2.14, 0.45], [2.65, 0.35], [3.16, 0.25], [3.98, 0.15]].forEach(([r, a], i) =>
+      beating(P.fBell * r, a * lvl * 0.3, T * 0.85 * Math.pow(1 / r, 0.4), (R() - 0.5) * 0.3));
+  }
+  // 4) Shimmer: dichte hohe Teiltöne
+  const zs = zone === 'bell' ? 0.35 : zone === 'rim' ? 0.6 : 1;
+  const shN = 22, lo = Math.max(2200, f0 * 6), hi = 13000;
+  for (let i = 0; i < shN; i++) {
+    const f = lo * Math.pow(hi / lo, R());
+    partial(f, 0.035 * P.wash * zs * (isC ? 1.5 : 1), T * (0.22 + 0.4 * R()), { pan: (R() - 0.5) * 1.4 });
+  }
+  // 5) FM-Clang im Anschlag
+  if (!isM) {
+    for (let j = 0; j < 2; j++) {
+      const c = f0 * (j ? 7.84 : 5.31) * (1 + 0.01 * R());
+      const car = ac.createOscillator(), mod = ac.createOscillator(), mg = ac.createGain(), cg = ac.createGain();
+      car.frequency.value = Math.min(c, nyq); mod.frequency.value = Math.min(c * 1.414, nyq);
+      mg.gain.setValueAtTime(c * (isC ? 3.2 : 2.2), t); mg.gain.exponentialRampToValueAtTime(1, t + 0.18);
+      cg.gain.setValueAtTime(0, t); cg.gain.linearRampToValueAtTime(zone === 'bell' ? 0.05 : 0.08, t + 0.002);
+      cg.gain.setTargetAtTime(0, t + 0.002, 0.09);
+      mod.connect(mg); mg.connect(car.frequency); car.connect(cg); cg.connect(mix);
+      car.start(t); mod.start(t); car.stop(t + 0.8); mod.stop(t + 0.8);
+    }
+  }
+  // 6) Wash (Bandpass-Rauschen)
+  const zw = zone === 'bell' ? 0.12 : zone === 'rim' ? 0.3 : 0.55;
+  const washAmp = P.wash * (isC ? 1.0 : isM ? 0.7 : zw);
+  noise(P.washF, 0.65, washAmp * 0.5, isC ? 0.035 : 0.006, T * 0.5);
+  noise(Math.min(11000, P.washF * 1.9), 0.9, washAmp * 0.28, isC ? 0.02 : 0.004, T * 0.3);
+  if (isC || S.dia >= 22) noise(P.washF * 0.42, 0.8, washAmp * 0.3, 0.05, T * 0.6);
+  // 7) Stock-Ping + Klick
+  if (!isM) {
+    const pingAmp = zone === 'bow' ? 0.34 : zone === 'bell' ? 0.26 : isC ? 0.1 : 0.14;
+    partial(2600 + 2200 * G.bowN, pingAmp, 0.12, { type: 'triangle' });
+    partial(4100 + 1500 * G.bowN, pingAmp * 0.5, 0.07);
+    noise(7000, 0.5, isC ? 0.35 : 0.22, 0.001, 0.035, 'highpass');
+  }
+
+  voices.push(vOut);
+  const ms = (tEnd - ac.currentTime + 0.3) * 1000;
+  setTimeout(() => { try { vOut.disconnect(); } catch (e) {} const i = voices.indexOf(vOut); if (i >= 0) voices.splice(i, 1); }, ms);
+  return T;
+}
+
+/* ================= top view canvas ================= */
+const cv = $('cv'), ctx = cv.getContext('2d'), viewer = $('viewer'), tip = $('tip');
+const tex = document.createElement('canvas'), tctx = tex.getContext('2d');
+const view = { css: 600, dpr: 1, R: 280 };
+const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rot = -0.4, spin = !reduced, drag = null, hover = null, excite = 0, exciteT = 3, last = 0, texTimer = 0;
+const ripples = [];
+const LIGHT = -2.3;
+
+function resize() {
+  const css = viewer.clientWidth || 600;
+  view.css = css; view.dpr = Math.min(2, window.devicePixelRatio || 1); view.R = css / 2 * 0.9;
+  cv.width = Math.round(css * view.dpr); cv.height = Math.round(css * view.dpr);
+  buildTexture(1);
+}
+
+const STOPS = [[0, [20, 13, 7]], [0.22, [58, 39, 19]], [0.42, [108, 77, 38]], [0.58, [158, 117, 62]], [0.72, [200, 155, 84]], [0.86, [229, 193, 133]], [1, [255, 241, 212]]];
+function ramp(raw) {
+  const L = new Uint8ClampedArray(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const b = i / 255; let j = 0; while (j < STOPS.length - 2 && b > STOPS[j + 1][0]) j++;
+    const [b0, c0] = STOPS[j], [b1, c1] = STOPS[j + 1], f = clamp((b - b0) / (b1 - b0), 0, 1);
+    for (let k = 0; k < 3; k++) {
+      let c = c0[k] + (c1[k] - c0[k]) * f;
+      const grey = [86, 60, 36][k];
+      c = c * (1 - 0.28 * raw) + grey * 0.28 * raw * (0.6 + b);
+      L[i * 3 + k] = c;
+    }
+  }
+  return L;
+}
+
+function buildTexture(scale) {
+  const N = Math.max(200, Math.round(2 * view.R * view.dpr * scale) + 4);
+  tex.width = tex.height = N;
+  const c = N / 2, Rpx = c - 2, k = Rpx / G.R;
+  const img = tctx.createImageData(N, N), d = img.data;
+  const M = Math.ceil(Rpx) + 3, lut = new Float32Array(M);
+  const r0 = G.R - G.wRim;
+  for (let i = 0; i < M; i++) {
+    const r = i / k; if (r > G.R) { lut[i] = 0.5; continue; }
+    const e = 0.25, dz = (zf(G, r + e) - zf(G, r - e)) / (2 * e);
+    let b = 0.60 - 0.42 * Math.min(1, Math.abs(dz) * 1.6) + 0.10 * Math.tanh(dz * 3);
+    if (r > r0) b -= 0.13 * (r - r0) / G.wRim;
+    if (Math.abs(r - r0) < 0.9) b += 0.10;
+    const ed = G.R - r; if (ed < 1.8) b += 0.36 * (1 - ed / 1.8);
+    if (r < G.rb * 0.3) b += 0.06;
+    if (r < HOLE + 1.4) b -= 0.35 * (1 - clamp((r - HOLE) / 1.4, 0, 1));
+    lut[i] = b;
+  }
+  const pDED = 2.6, pLat = Math.max(0.45, 2.4 / k);
+  const cDED = 0.2 * G.texN, cLat = 0.07 * (1 - G.texN) + 0.02;
+  const rRad = G.R - G.wRim * 2.2, hp = HOLE * k;
+  const L = ramp(G.texN);
+  for (let y = 0; y < N; y++) {
+    const dy = y - c + 0.5;
+    for (let x = 0; x < N; x++) {
+      const dx = x - c + 0.5, o = (y * N + x) * 4, rp = Math.sqrt(dx * dx + dy * dy);
+      if (rp > Rpx + 1.5 || rp < hp - 1) { d[o + 3] = 0; continue; }
+      const th = Math.atan2(dy, dx);
+      const edge = G.radialA ? Rpx * (1 - 0.0045 * (1 - Math.cos(G.radialN * th))) : Rpx;
+      const a = clamp(edge - rp + 0.5, 0, 1) * clamp(rp - hp + 0.5, 0, 1);
+      if (a <= 0) { d[o + 3] = 0; continue; }
+      const r = rp / k, i0 = rp | 0, f = rp - i0;
+      let b = lut[i0] * (1 - f) + lut[Math.min(M - 1, i0 + 1)] * f;
+      if (cDED > 0.001) {
+        const bead = Math.cos(TAU * (r / pDED - th / TAU));
+        const nz = Math.sin(th * 23 + r * 0.71) * Math.sin(th * 7.3 - r * 0.23 + 1.7);
+        b += cDED * (bead * 0.8 + nz * 0.35);
+      }
+      b += cLat * Math.cos(TAU * r / pLat);
+      if (G.radialA && r > rRad) { const v = (r - rRad) / (G.R - rRad); b += 0.24 * v * v * Math.cos(G.radialN * th + 0.9); }
+      const li = (clamp(b, 0, 1) * 255) | 0;
+      d[o] = L[li * 3]; d[o + 1] = L[li * 3 + 1]; d[o + 2] = L[li * 3 + 2]; d[o + 3] = a * 255;
+    }
+  }
+  tctx.putImageData(img, 0, 0);
+}
+function scheduleTexture() {
+  buildTexture(0.45);
+  clearTimeout(texTimer);
+  texTimer = setTimeout(() => buildTexture(1), 160);
+}
+
+function arcText(text, radius, center, fs, bottom) {
+  ctx.font = `600 ${fs}px "JetBrains Mono", ui-monospace, monospace`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const sp = fs * 0.22, chars = [...text], ws = chars.map(ch => ctx.measureText(ch).width + sp);
+  const total = ws.reduce((a, b) => a + b, 0) - sp, ang = total / radius;
+  let a = bottom ? center + ang / 2 : center - ang / 2;
+  chars.forEach((ch, i) => {
+    const w = ws[i], th = bottom ? a - (w - sp) / 2 / radius : a + (w - sp) / 2 / radius;
+    ctx.save();
+    ctx.translate(Math.cos(th) * radius, Math.sin(th) * radius);
+    ctx.rotate(bottom ? th - Math.PI / 2 : th + Math.PI / 2);
+    ctx.fillStyle = 'rgba(255,236,200,0.28)'; ctx.fillText(ch, 0, 0.7);
+    ctx.fillStyle = 'rgba(22,13,5,0.9)'; ctx.fillText(ch, 0, 0);
+    ctx.restore();
+    a += bottom ? -w / radius : w / radius;
+  });
+}
+function engraveRadius() { return G.rb + 0.17 * (G.R - G.rb); }
+function drawEngraving(Rc) {
+  const s = Rc / G.R, re = engraveRadius() * s, fs = Math.max(7, Rc * 0.045);
+  const name = S.name.trim().toUpperCase();
+  ctx.strokeStyle = 'rgba(28,17,7,0.38)'; ctx.lineWidth = 0.7;
+  [re - fs * 0.95, re + fs * 0.95].forEach(r => { ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); });
+  arcText(name ? `BUILT FOR · ${name}` : 'FIT BELL-RIM CYMBAL', re, -Math.PI / 2, fs, false);
+  arcText(`FIT · WIRE-DED · BAYERN · BRC-${S.dia}`, re, Math.PI / 2, fs * 0.82, true);
+}
+
+function zoneAt(px, py) {
+  const r = Math.hypot(px - view.css / 2, py - view.css / 2) / view.R * G.R;
+  if (r > G.R * 1.015 || r < HOLE) return null;
+  if (r < G.rb) return 'bell';
+  if (r < G.R - G.wRim) return 'bow';
+  return 'rim';
+}
+const ZONE_LABEL = { bell: 'Center Bell', bow: 'Bow', rim: 'Bell-Rim' };
+function zoneInfo(z) {
+  if (z === 'bell') return `Ø ${nf(G.rb * 2, 0)} mm · t ${nf(G.tBell, 2)} mm`;
+  if (z === 'bow') return `t ${nf(G.tBow, 2)} mm · Rise ${nf(G.hBow, 1)} mm`;
+  return `b ${nf(G.wRim, 1)} mm · t ${nf(G.tRim, 1)} mm`;
+}
+
+function draw(time) {
+  const css = view.css, cx = css / 2, cy = css / 2, R = view.R;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  // floor shadow
+  const sh = ctx.createRadialGradient(cx + R * 0.05, cy + R * 0.09, R * 0.55, cx + R * 0.05, cy + R * 0.09, R * 1.1);
+  sh.addColorStop(0, 'rgba(0,0,0,0.65)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sh; ctx.fillRect(0, 0, css, css);
+
+  const wob = 1 + 0.0035 * excite * Math.sin(time * 37);
+  const texR = R * (tex.width / 2) / (tex.width / 2 - 2);
+  ctx.save();
+  ctx.translate(cx, cy); ctx.scale(wob, wob); ctx.rotate(rot);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(tex, -texR, -texR, texR * 2, texR * 2);
+  drawEngraving(R);
+  ctx.restore();
+
+  // fixed lighting
+  ctx.save();
+  ctx.translate(cx, cy); ctx.scale(wob, wob);
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.arc(0, 0, HOLE / G.R * R, 0, TAU, true); ctx.clip('evenodd');
+  ctx.globalCompositeOperation = 'soft-light';
+  const lg = ctx.createLinearGradient(-R * 0.8, -R * 0.9, R * 0.8, R * 0.9);
+  lg.addColorStop(0, 'rgba(255,244,220,0.6)'); lg.addColorStop(0.5, 'rgba(128,128,128,0)'); lg.addColorStop(1, 'rgba(0,0,0,0.65)');
+  ctx.fillStyle = lg; ctx.fillRect(-R, -R, 2 * R, 2 * R);
+  ctx.globalCompositeOperation = 'screen';
+  if (ctx.createConicGradient) {
+    const lobe = (w, al) => {
+      const cg = ctx.createConicGradient(LIGHT - Math.PI / 2, 0, 0), col = a => `rgba(255,226,172,${a.toFixed(3)})`;
+      cg.addColorStop(0, col(0));
+      [0.25, 0.75].forEach(c => { cg.addColorStop(c - w * 3, col(0)); cg.addColorStop(c - w, col(al * 0.35)); cg.addColorStop(c, col(al)); cg.addColorStop(c + w, col(al * 0.35)); cg.addColorStop(c + w * 3, col(0)); });
+      cg.addColorStop(1, col(0));
+      ctx.fillStyle = cg; ctx.fillRect(-R, -R, 2 * R, 2 * R);
+    };
+    const shimmer = 1 + 0.35 * excite * Math.sin(time * 29);
+    lobe(0.012 + 0.006 * excite, (0.30 - 0.12 * G.texN) * shimmer);
+    lobe(0.045, 0.10 * shimmer);
+  }
+  const br = G.rb / G.R * R;
+  const bg = ctx.createRadialGradient(-br * 0.35, -br * 0.4, 0, -br * 0.2, -br * 0.25, br * 1.05);
+  bg.addColorStop(0, 'rgba(255,240,208,0.42)'); bg.addColorStop(1, 'rgba(255,240,208,0)');
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, br * 1.1, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+
+  // zone guides
+  const rr = (G.R - G.wRim) / G.R * R;
+  ctx.setLineDash([3, 5]); ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(229,193,133,0.22)';
+  ctx.beginPath(); ctx.arc(0, 0, br, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU); ctx.stroke();
+  ctx.setLineDash([]);
+  const hz = hover || flashZone.z;
+  if (hz) {
+    const al = hover ? 0.13 : 0.2 * flashZone.a;
+    ctx.fillStyle = `rgba(229,193,133,${al})`;
+    ctx.beginPath();
+    if (hz === 'bell') { ctx.arc(0, 0, br, 0, TAU); ctx.arc(0, 0, HOLE / G.R * R, 0, TAU, true); }
+    else if (hz === 'bow') { ctx.arc(0, 0, rr, 0, TAU); ctx.arc(0, 0, br, 0, TAU, true); }
+    else { ctx.arc(0, 0, R, 0, TAU); ctx.arc(0, 0, rr, 0, TAU, true); }
+    ctx.fill('evenodd');
+  }
+  // ripples
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const rp = ripples[i], age = time - rp.t0;
+    if (age > 1.4) { ripples.splice(i, 1); continue; }
+    for (let j = 0; j < 3; j++) {
+      const ag = age - j * 0.12; if (ag < 0) continue;
+      const rad = 6 + ag * R * 0.55, al = Math.max(0, 0.5 * (1 - ag / 1.2));
+      ctx.strokeStyle = `rgba(255,232,190,${al})`; ctx.lineWidth = 1.4 - j * 0.3;
+      ctx.beginPath(); ctx.arc(rp.x - cx, rp.y - cy, rad, 0, TAU); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  // rim highlight line
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.strokeStyle = 'rgba(255,236,200,0.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(0, 0, R * wob - 0.5, Math.PI * 1.05, Math.PI * 1.55); ctx.stroke();
+  ctx.restore();
+}
+const flashZone = { z: null, a: 0 };
+
+function loop(ts) {
+  const now = ts / 1000, dt = Math.min(0.05, now - (last || now)); last = now;
+  if (spin && !drag) rot += dt * 0.16;
+  excite *= Math.exp(-dt * 6.91 / Math.max(0.6, exciteT));
+  if (flashZone.a > 0) { flashZone.a = Math.max(0, flashZone.a - dt * 1.6); if (!flashZone.a) flashZone.z = null; }
+  draw(now);
+  requestAnimationFrame(loop);
+}
+
+function zonePoint(zone) {
+  const R = view.R, c = view.css / 2;
+  const rmm = zone === 'bell' ? G.rb * 0.55 : zone === 'bow' ? (G.rb + G.R - G.wRim) / 2 : G.R - G.wRim * 0.5;
+  const a = zone === 'bell' ? -2.2 : zone === 'bow' ? -0.75 : 0.35;
+  const r = rmm / G.R * R;
+  return { x: c + Math.cos(a) * r, y: c + Math.sin(a) * r };
+}
+function strike(zone, mode, pos) {
+  const T = playHit(zone, mode);
+  const p = pos || zonePoint(zone);
+  ripples.push({ x: p.x, y: p.y, t0: performance.now() / 1000 + (mode === 'mallet' ? 0.2 : 0) });
+  excite = mode === 'crash' ? 1 : mode === 'mallet' ? 0.7 : 0.75; exciteT = T || 3;
+  flashZone.z = zone; flashZone.a = 1;
+  document.querySelectorAll('.zone').forEach(b => b.classList.toggle('on', b.dataset.zone === zone));
+  document.querySelectorAll('.band').forEach(b => b.classList.toggle('on', b.dataset.zone === zone));
+  clearTimeout(strike.tm); strike.tm = setTimeout(() => {
+    document.querySelectorAll('.zone.on,.band.on').forEach(b => b.classList.remove('on'));
+  }, 900);
+}
+
+function pt(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * view.css / r.width, y: (e.clientY - r.top) * view.css / r.height }; }
+const angOf = p => Math.atan2(p.y - view.css / 2, p.x - view.css / 2);
+cv.addEventListener('pointerdown', e => {
+  const p = pt(e); drag = { x: p.x, y: p.y, a: angOf(p), moved: false };
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+});
+cv.addEventListener('pointermove', e => {
+  const p = pt(e);
+  if (drag) {
+    if (!drag.moved && Math.hypot(p.x - drag.x, p.y - drag.y) > 5) { drag.moved = true; cv.style.cursor = 'grabbing'; tip.hidden = true; }
+    if (drag.moved) { const a = angOf(p); let da = a - drag.a; if (da > Math.PI) da -= TAU; if (da < -Math.PI) da += TAU; rot += da; drag.a = a; }
+    return;
+  }
+  const z = zoneAt(p.x, p.y); hover = z;
+  cv.style.cursor = z ? 'pointer' : 'grab';
+  if (z) {
+    tip.hidden = false; tip.style.left = p.x / view.css * 100 + '%'; tip.style.top = p.y / view.css * 100 + '%';
+    tip.innerHTML = `${ZONE_LABEL[z]}<span>${zoneInfo(z)}</span>`;
+  } else tip.hidden = true;
+});
+cv.addEventListener('pointerup', e => {
+  const p = pt(e);
+  if (drag && !drag.moved) { const z = zoneAt(p.x, p.y); if (z) strike(z, z === 'rim' ? 'stick' : 'stick', p); }
+  drag = null; cv.style.cursor = 'grab';
+});
+cv.addEventListener('pointercancel', () => { drag = null; });
+cv.addEventListener('pointerleave', () => { hover = null; tip.hidden = true; });
+
+/* ================= CAD section ================= */
+let exag = true;
+const svgNS = 'http://www.w3.org/2000/svg';
+function renderSection() {
+  const W = 1000, H = 330, pad = 52, cx = W / 2;
+  const sx = (W - 2 * pad) / (2 * G.R);
+  const Htot = G.hBow + G.Hb + G.tBell;
+  const ex = exag ? Math.min(2.6, 140 / (Htot * sx)) : 1;
+  const tx = exag ? 3 : 1;
+  const y0 = 212;
+  const X = (r, s) => cx + s * r * sx, Y = z => y0 - z * sx * ex;
+  let out = '';
+  out += `<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hatch-bg" width="5" height="5"/><line class="hatch-ln" x1="0" y1="0" x2="0" y2="5"/></pattern>
+  <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0 1.5 10 5 0 8.5z"/></marker></defs>`;
+  out += '<g class="grid">';
+  for (let x = 0; x <= W; x += 50) out += `<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;
+  for (let y = 10; y <= H; y += 50) out += `<line x1="0" y1="${y}" x2="${W}" y2="${y}"/>`;
+  out += '</g>';
+  out += `<line class="axis" x1="${cx}" y1="18" x2="${cx}" y2="${y0 + 60}"/>`;
+  out += `<line class="base" x1="${pad - 20}" y1="${y0}" x2="${W - pad + 20}" y2="${y0}"/>`;
+
+  // profile halves
+  const n = 700;
+  const half = s => {
+    const top = [], bot = [];
+    for (let i = 0; i <= n; i++) {
+      const r = HOLE + (G.R - HOLE) * i / n;
+      const z = zf(G, r), e = 0.2, dz = (zf(G, r + e) - zf(G, r - e)) / (2 * e), t = tf(G, r);
+      const px = X(r, s), py = Y(z);
+      let tx_ = s * sx, ty_ = -dz * sx * ex; const L = Math.hypot(tx_, ty_); tx_ /= L; ty_ /= L;
+      let nx = ty_, ny = -tx_; if (ny > 0) { nx = -nx; ny = -ny; }
+      const hw = t * sx * tx / 2;
+      const crown = G.texN > 0.02 && exag ? G.texN * 0.22 * Math.abs(Math.sin(Math.PI * r / 2.6)) * sx * tx : 0;
+      top.push([px + nx * (hw + crown), py + ny * (hw + crown)]);
+      bot.push([px - nx * hw, py - ny * hw]);
+    }
+    return top.concat(bot.reverse()).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  };
+  out += `<polygon class="prof" points="${half(1)}"/><polygon class="prof" points="${half(-1)}"/>`;
+
+  // radial wave envelope
+  if (G.radialA) {
+    const rRad = G.R - G.wRim * 2.2;
+    [1, -1].forEach(s => [1, -1].forEach(sg => {
+      let d = '';
+      for (let i = 0; i <= 60; i++) {
+        const r = rRad + (G.R - rRad) * i / 60, v = (r - rRad) / (G.R - rRad);
+        d += (i ? 'L' : 'M') + X(r, s).toFixed(1) + ' ' + Y(zf(G, r) + sg * G.radialA * v * v).toFixed(1);
+      }
+      out += `<path class="env" d="${d}"/>`;
+    }));
+  }
+
+  // zone bands
+  const by = y0 + 30, bh = 16;
+  const band = (zone, r1, r2, label) => {
+    let g = `<g class="band" data-zone="${zone}" role="button" tabindex="0" aria-label="${ZONE_LABEL[zone]} anschlagen">`;
+    const segs = zone === 'bell' ? [[X(r2, -1), X(r2, 1)]] : [[X(r2, -1), X(r1, -1)], [X(r1, 1), X(r2, 1)]];
+    segs.forEach(([a, b]) => {
+      g += `<rect x="${a.toFixed(1)}" y="${by}" width="${(b - a).toFixed(1)}" height="${bh}" rx="2"/>`;
+      const lb = b - a > 50 ? label : b - a > 24 ? label.split(' ')[0] : '';
+      if (lb) g += `<text x="${((a + b) / 2).toFixed(1)}" y="${by + 11.5}" text-anchor="middle">${lb}</text>`;
+    });
+    return g + '</g>';
+  };
+  out += band('bell', 0, G.rb, `CENTER BELL Ø${nf(G.rb * 2, 0)}`);
+  out += band('bow', G.rb, G.R - G.wRim, 'BOW');
+  out += band('rim', G.R - G.wRim, G.R, `RIM ${nf(G.wRim, 1)}`);
+
+  // overall diameter
+  const yd = y0 + 80;
+  out += `<line class="ext" x1="${X(G.R, -1)}" y1="${y0 + 6}" x2="${X(G.R, -1)}" y2="${yd + 6}"/><line class="ext" x1="${X(G.R, 1)}" y1="${y0 + 6}" x2="${X(G.R, 1)}" y2="${yd + 6}"/>`;
+  out += `<line class="dim" x1="${X(G.R, -1)}" y1="${yd}" x2="${X(G.R, 1)}" y2="${yd}" marker-start="url(#arr)" marker-end="url(#arr)"/>`;
+  out += `<text x="${cx}" y="${yd - 6}" text-anchor="middle">Ø ${nf(G.R * 2, 1)} mm · ${S.dia}″</text>`;
+
+  // total height (left)
+  const yTop = Y(G.hBow + G.Hb) - G.tBell * sx * tx / 2, xh = pad - 24;
+  out += `<line class="ext" x1="${X(G.rb * 0.3, -1)}" y1="${yTop.toFixed(1)}" x2="${xh - 6}" y2="${yTop.toFixed(1)}" stroke-dasharray="2 3"/>`;
+  out += `<line class="dim" x1="${xh}" y1="${y0}" x2="${xh}" y2="${yTop.toFixed(1)}" marker-start="url(#arr)" marker-end="url(#arr)"/>`;
+  out += `<text x="${xh - 6}" y="${((y0 + yTop) / 2).toFixed(1)}" transform="rotate(-90 ${xh - 6} ${((y0 + yTop) / 2).toFixed(1)})" text-anchor="middle">H ${nf(G.H, 1)}</text>`;
+
+  // callouts right (bell, bow, rim) – slot order avoids crossing
+  const slotsR = [34, 60, 86], slotsL = [34, 60];
+  const callR = [
+    [G.rb * 0.55, `Center Bell  t ${nf(G.tBell, 2)} · h ${nf(G.Hb, 1)}`],
+    [G.rb + (G.R - G.rb) * 0.45, `Bow  t ${nf(G.tBow, 2)} · Rise ${nf(G.hBow, 1)}`],
+    [G.R - G.wRim * 0.35, `Bell-Rim  t ${nf(G.tRim, 1)} · b ${nf(G.wRim, 1)}`],
+  ];
+  callR.forEach(([r, label], i) => {
+    const px = X(r, 1), py = Y(zf(G, r)) - tf(G, r) * sx * tx / 2, sy = slotsR[i];
+    const tw = label.length * 6.95;
+    let xe = W - pad + 20, xs = xe - tw;
+    if (px > xs - 10) { xe = px - 10; xs = xe - tw; }
+    out += `<polyline class="lead" points="${px.toFixed(1)},${py.toFixed(1)} ${px.toFixed(1)},${sy} ${(px > xe ? xe + 4 : xs - 4).toFixed(1)},${sy}"/>`;
+    out += `<circle class="dot" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.2"/>`;
+    out += `<text x="${xe.toFixed(1)}" y="${sy + 4}" text-anchor="end" class="t-gold">${label}</text>`;
+  });
+  // callouts left (surface, wave)
+  const waveLabel = S.wave === 'concentric' ? `Concentric  A ${nf(G.waveA, 1)} · λ ${nf(G.waveL, 1)}`
+    : S.wave === 'radial' ? `Radial Wave  ±${nf(G.radialA, 1)} · n ${G.radialN}` : 'Classic Smooth';
+  const callL = [
+    [G.rb + (G.R - G.rb) * 0.22, `Zugabe a ${nf(G.allow, 2)}/Seite · ${G.texN > 0.5 ? 'Raw DED' : 'Lathed'}`],
+    [S.wave === 'radial' ? G.R - G.wRim * 1.2 : G.rb + G.waveSpan * 0.62, waveLabel],
+  ];
+  callL.forEach(([r, label], i) => {
+    const px = X(r, -1), py = Y(zf(G, r)) - tf(G, r) * sx * tx / 2, sy = slotsL[i];
+    const tw = label.length * 6.95;
+    let xs = pad - 20, xe = xs + tw;
+    if (px < xe + 10) { xs = px + 10; xe = xs + tw; }
+    out += `<polyline class="lead" points="${px.toFixed(1)},${py.toFixed(1)} ${px.toFixed(1)},${sy} ${(px < xs ? xs - 4 : xe + 4).toFixed(1)},${sy}"/>`;
+    out += `<circle class="dot" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.2"/>`;
+    out += `<text x="${xs.toFixed(1)}" y="${sy + 4}" class="t-gold">${label}</text>`;
+  });
+
+  // title block
+  const sc = exag ? `z ${nf(ex, 1)}:1 · t ${tx}:1 überhöht` : 'maßstäblich 1:1';
+  out += `<text x="${pad - 20}" y="${H - 8}" class="t-mut t-sm">${esc(variantCode())} · Maße in mm</text>`;
+  out += `<text x="${W - pad + 20}" y="${H - 8}" text-anchor="end" class="t-mut t-sm">SCHNITT A–A · ${sc}</text>`;
+
+  const svg = $('cadSvg'); svg.innerHTML = out;
+  $('cadSub').textContent = exag ? `überhöht · z ${nf(ex, 1)}:1, t 3:1` : 'maßstäblich';
+  svg.querySelectorAll('.band').forEach(b => {
+    b.addEventListener('click', () => strike(b.dataset.zone, 'stick'));
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); strike(b.dataset.zone, 'stick'); } });
+  });
+}
+
+/* ================= UI binding ================= */
+const RO = { path: { el: $('roPath'), d: 1, v: 0 }, mass: { el: $('roMass'), d: 0, v: 0 }, f0: { el: $('roF0'), d: 0, v: 0 }, price: { el: $('roPrice'), d: 0, v: 0 } };
+function tweenRO(key, target) {
+  const o = RO[key], from = o.v, t0 = performance.now(), dur = 380;
+  o.target = target;
+  const step = now => {
+    if (o.target !== target) return;
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    o.v = from + (target - from) * e; o.el.textContent = nf(o.v, o.d);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function setP(el) { const p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
+const bowName = v => v < 20 ? 'Flat & Dark' : v < 45 ? 'Low' : v < 70 ? 'Medium' : v < 88 ? 'High' : 'High & Cutting';
+const bellName = v => v < 20 ? 'Dry Studio Bell' : v < 45 ? 'Small' : v < 70 ? 'Medium' : v < 88 ? 'Large' : 'Heavy Live Bell';
+const rimName = v => v < 2.2 ? 'Airy & Fast' : v < 3.0 ? 'Fast' : v < 3.8 ? 'Balanced' : 'Deep Bell Sustain';
+
+function updateUI() {
+  $('diaOut').textContent = `${S.dia}″ · Ø ${nf(G.R * 2, 1)} mm`;
+  $('rimOut').textContent = `${S.rim.toFixed(1)} mm · ${rimName(S.rim)}`;
+  $('rimHint').innerHTML = `Glockenrand außen, Breite <b>${nf(G.wRim, 1)} mm</b>, Masse <b>${nf(G.mRim, 0)} g</b> (${nf(G.mRim / G.mass * 100, 0)} % des Beckens).`;
+  $('bowOut').textContent = `${bowName(S.bow)} · ${nf(G.hBow, 1)} mm`;
+  $('waveOut').textContent = WAVE_NAME[S.wave];
+  $('texOut').textContent = S.texture < 15 ? 'Precision Lathed' : S.texture > 85 ? 'Raw DED' : `${S.texture} % Raw`;
+  $('texHint').innerHTML = `Bearbeitungszugabe <b>${nf(G.allow, 2)} mm</b> je Seite · Lowpass im Klang <b>${nf(AC_P.lpCut / 1000, 1)} kHz</b>.`;
+  $('bellOut').textContent = `${bellName(S.bell)} · Ø ${nf(G.rb * 2, 0)} mm`;
+  $('nameOut').textContent = S.name.trim() ? `${S.name.trim().length}/26` : 'ohne Gravur';
+  $('engR').textContent = `${nf(engraveRadius(), 0)} mm`;
+  $('vpMeta').innerHTML = `<b>${modelCode()}</b><br>${nf(G.mass, 0)} g · H ${nf(G.H, 1)} mm · ${WAVE_NAME[S.wave]}`;
+  $('ctaCode').innerHTML = `${esc(modelCode())}<small>${esc(variantCode())} · ${cfgId()}${S.name.trim() ? ' · Built for ' + esc(S.name.trim()) : ''}</small>`;
+  $('syT').textContent = `${nf(AC_P.T, 1)} s`;
+  $('syW').textContent = `${nf(AC_P.wash * 100, 0)} %`;
+  $('syL').textContent = `${nf(AC_P.lpCut / 1000, 1)} kHz`;
+  $('syB').textContent = `${nf(AC_P.beat, 1)} Hz`;
+  tweenRO('path', G.path); tweenRO('mass', G.mass); tweenRO('f0', G.f0); tweenRO('price', PR.total);
+}
+
+function recompute(geomChanged = true) {
+  build(); updateUI(); updateAudio();
+  if (geomChanged) { scheduleTexture(); renderSection(); }
+}
+
+document.querySelectorAll('input[name=dia]').forEach(r => r.addEventListener('change', () => { S.dia = +r.value; recompute(); }));
+document.querySelectorAll('input[name=wave]').forEach(r => r.addEventListener('change', () => { S.wave = r.value; recompute(); }));
+[['rim', 'rim', parseFloat], ['bow', 'bow', v => +v], ['tex', 'texture', v => +v], ['bell', 'bell', v => +v]].forEach(([id, key, fn]) => {
+  const el = $(id); setP(el);
+  el.addEventListener('input', () => { S[key] = fn(el.value); setP(el); recompute(); });
+});
+$('name').addEventListener('input', e => { S.name = e.target.value.replace(/[\u0000-\u001f]/g, ''); build(); updateUI(); });
+document.querySelectorAll('.btn-play').forEach(b => b.addEventListener('click', () => {
+  const m = b.dataset.mode; strike(m === 'stick' ? 'bow' : 'rim', m);
+}));
+document.querySelectorAll('.zone').forEach(b => b.addEventListener('click', () => strike(b.dataset.zone, 'stick')));
+$('spinBtn').addEventListener('click', e => { spin = !spin; e.currentTarget.setAttribute('aria-pressed', spin); });
+$('spinBtn').setAttribute('aria-pressed', spin);
+$('exBtn').addEventListener('click', e => { exag = !exag; e.currentTarget.setAttribute('aria-pressed', exag); e.currentTarget.textContent = exag ? 'Überhöht' : 'Maßstäblich 1:1'; renderSection(); });
+
+/* ================= spec sheet ================= */
+function specRows() {
+  const today = new Date().toLocaleDateString('de-DE');
+  const geo = [
+    ['Nenndurchmesser', `${S.dia}″ / ${nf(G.R * 2, 1)} mm`],
+    ['Typ', S.dia === 40 ? 'Monumental Gong' : 'Bell-Rim Cymbal'],
+    ['Center Bell Ø / Höhe', `${nf(G.rb * 2, 1)} / ${nf(G.Hb, 1)} mm`],
+    ['Bow Rise (Wölbung)', `${nf(G.hBow, 1)} mm · ${bowName(S.bow)}`],
+    ['Gesamthöhe H', `${nf(G.H, 1)} mm`],
+    ['Wandstärke Kuppe', `${nf(G.tBell, 2)} mm`],
+    ['Wandstärke Bow', `${nf(G.tBow, 2)} → ${nf(G.tBow * 0.9, 2)} mm`],
+    ['Bell-Rim Dicke / Breite', `${nf(G.tRim, 1)} / ${nf(G.wRim, 1)} mm`],
+    ['Mittelloch', `Ø ${nf(HOLE * 2, 1)} mm`],
+    ['Wellenform', S.wave === 'concentric' ? `Concentric · A ${nf(G.waveA, 1)} mm, λ ${nf(G.waveL, 1)} mm` : S.wave === 'radial' ? `Radial Rim · ±${nf(G.radialA, 1)} mm, n = ${G.radialN}` : 'Classic Smooth'],
+    ['Oberfläche', `${S.texture} % Raw DED · Zugabe ${nf(G.allow, 2)} mm/Seite`],
+  ];
+  const fab = [
+    ['Werkstoff (Annahme)', `${MAT.name} · ρ ${nf(MAT.rho, 2)} g/cm³`],
+    ['Draht', `Ø ${nf(MAT.wire, 1)} mm · A ${nf(G.wireA, 3)} mm²`],
+    ['Volumen fertig / abgeschieden', `${nf(G.V / 1000, 1)} / ${nf(G.Vdep / 1000, 1)} cm³`],
+    ['Wire Path Length', `${nf(G.path, 1)} m`],
+    ['Masse abgeschieden', `${nf(G.mDep, 0)} g`],
+    ['Masse fertig', `${nf(G.mass, 0)} g`],
+    ['davon Bell-Rim / Kuppe', `${nf(G.mRim, 0)} / ${nf(G.mBell, 0)} g`],
+    ['Materialausnutzung', `${nf(G.mass / G.mDep * 100, 0)} %`],
+    ['DED-Maschinenzeit', `${nf(PR.dedH, 1)} h bei ${nf(DEP_RATE, 1)} kg/h`],
+  ];
+  const ac = [
+    ['Grundfrequenz f₀ (Modell)', `${nf(G.f0, 0)} Hz`],
+    ['Schalen-Ringfrequenz', `${nf(G.fRing, 0)} Hz · Rₛ ${nf(G.Rs * 1000, 0)} mm`],
+    ['Platten-Grundmode (0,1)', `${nf(G.fPlate, 1)} Hz`],
+    ['Massenbelag Schlagring', `× ${nf(G.load, 3)}`],
+    ['Kuppen-Ton (Synthese)', `${nf(AC_P.fBell, 0)} Hz`],
+    ['Sustain T60 (Synthese)', `${nf(AC_P.T, 1)} s`],
+    ['Wash / Schwebung', `${nf(AC_P.wash * 100, 0)} % / ${nf(AC_P.beat, 1)} Hz`],
+    ['Lowpass (Riefen)', `${nf(AC_P.lpCut / 1000, 1)} kHz`],
+    ['Teiltöne Bell-Rim', [1, 2.0, 2.39, 3.01].map(r => nf(G.f0 * r, 0)).join(' · ') + ' Hz'],
+  ];
+  const eng = [
+    ['Text', S.name.trim() ? `Built for ${S.name.trim()}` : '— keine —'],
+    ['Gegenseite', `FIT · WIRE-DED · BAYERN · BRC-${S.dia}`],
+    ['Position', `Bogen, Radius ${nf(engraveRadius(), 0)} mm, zweizeilig auf Kreisbahn`],
+    ['Verfahren / Schrift', 'Faserlaser · JetBrains Mono 600'],
+  ];
+  const pr = PR.items.map(([l, , eur, note]) => [l, `${note} = ${nf(eur, 0)} €`]);
+  pr.push(['Gemeinkosten & Marge', `× ${nf(OVERHEAD, 2)}`]);
+  return { today, geo, fab, ac, eng, pr };
+}
+const table = (rows, sumRow) => `<table class="spec"><tbody>${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}${sumRow ? `<tr class="sum"><td>${esc(sumRow[0])}</td><td>${esc(sumRow[1])}</td></tr>` : ''}</tbody></table>`;
+function renderSpec() {
+  const R_ = specRows();
+  $('specTitle').textContent = modelCode();
+  $('specSub').textContent = `${variantCode()} · ${cfgId()} · ${R_.today}`;
+  $('specBody').innerHTML = `
+    <section><h3>Geometrie</h3>${table(R_.geo)}</section>
+    <section><h3>Fertigung · Wire-DED</h3>${table(R_.fab)}</section>
+    <section><h3>Akustik · Modell</h3>${table(R_.ac)}</section>
+    <section><h3>Lasergravur</h3>${table(R_.eng)}<h3 style="margin-top:18px">Richtpreis</h3>${table(R_.pr, ['Manufakturpreis (Schätzung)', nf(PR.total, 0) + ' €'])}</section>
+    <div class="notes"><b>Rechenweg und Annahmen</b>
+      <ul>
+        <li>Masse: Rotationsintegral <code>m = ρ · Σ 2π r · t(r) · ds</code> über das Profil (2400 Schritte).</li>
+        <li>Wire Path Length: <code>L = (V_fertig + 2 · a · A_Oberfläche) / (π/4 · d²)</code>, d = 1.0 mm, a = Bearbeitungszugabe je Seite.</li>
+        <li>f₀: <code>√(f_Platte² + f_Ring²) · 1/√(1 + 0.9 · m_Rim/m)</code> mit <code>f_Ring = √(E/ρ) / (2π Rₛ)</code> der flachen Kugelschale und <code>f_Platte = λ²/(2πR²) · √(D/ρt)</code>, λ² = 9.084 (freie Platte, Mode 0,1). Abschätzung, Abweichung zum gemessenen Becken ±25 % möglich.</li>
+        <li>Preis: Abscheiderate ${nf(DEP_RATE, 1)} kg/h, Maschinensatz ${RATE_DED} €/h, Drehen ${RATE_LATHE} €/h, Finish ${RATE_FIN} €/h, Draht ${WIRE_EUR} €/kg, Aufschlag ×${nf(OVERHEAD, 2)}. Unverbindlich.</li>
+      </ul>
+    </div>`;
+  updateInquiry();
+}
+function specText() {
+  const R_ = specRows(), blk = (h, rows) => `${h}\n` + rows.map(([a, b]) => `  ${a.padEnd(30, ' ')} ${b}`).join('\n');
+  return [`${modelCode()}`, `${variantCode()} · ${cfgId()} · ${R_.today}`, '',
+    blk('GEOMETRIE', R_.geo), '', blk('FERTIGUNG · WIRE-DED', R_.fab), '', blk('AKUSTIK · MODELL', R_.ac), '',
+    blk('LASERGRAVUR', R_.eng), '', blk('RICHTPREIS', R_.pr), `  ${'Manufakturpreis (Schätzung)'.padEnd(30, ' ')} ${nf(PR.total, 0)} €`].join('\n');
+}
+function updateInquiry() {
+  const nm = $('inqName').value.trim(), ml = $('inqMail').value.trim(), use = $('inqUse').value.trim(), note = $('inqNote').value.trim();
+  $('inqText').value = [
+    `Betreff: Anfrage ${modelCode()}`, '',
+    'Guten Tag,', '',
+    `ich interessiere mich für folgendes FIT Bell-Rim Cymbal:`, '',
+    specText(), '',
+    use ? `Einsatz: ${use}` : null,
+    note ? `Anmerkung: ${note}` : null,
+    (use || note) ? '' : null,
+    'Bitte um Rückmeldung zu Liefertermin und verbindlichem Preis.', '',
+    nm || '[Name]', ml || '[E-Mail]'
+  ].filter(v => v !== null).join('\n');
+}
+['inqName', 'inqMail', 'inqUse', 'inqNote'].forEach(id => $(id).addEventListener('input', updateInquiry));
+
+async function copyText(text, statusEl, fallbackEl) {
+  try { await navigator.clipboard.writeText(text); statusEl.textContent = 'In die Zwischenablage kopiert.'; }
+  catch (e) {
+    if (fallbackEl) { fallbackEl.focus(); fallbackEl.select(); statusEl.textContent = 'Text markiert – mit Strg/⌘ + C kopieren.'; }
+    else statusEl.textContent = 'Kopieren nicht erlaubt – Text im Feld unten markieren.';
+  }
+  clearTimeout(copyText.tm); copyText.tm = setTimeout(() => statusEl.textContent = '', 4000);
+}
+const dlg = $('spec');
+$('specBtn').addEventListener('click', () => { renderSpec(); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+$('closeSpec').addEventListener('click', () => dlg.close ? dlg.close() : dlg.removeAttribute('open'));
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('copySpec').addEventListener('click', () => copyText(specText(), $('inqStatus'), null));
+$('inqForm').addEventListener('submit', e => { e.preventDefault(); updateInquiry(); copyText($('inqText').value, $('inqStatus'), $('inqText')); });
+
+/* ================= boot ================= */
+build();
+resize();
+renderSection();
+updateUI();
+window.addEventListener('resize', () => { clearTimeout(resize.tm); resize.tm = setTimeout(resize, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderSection(); });
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
