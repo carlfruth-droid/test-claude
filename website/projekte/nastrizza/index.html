@@ -3,12 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Nastrizza – Pizza in Strisce. Croccante sempre.">
+  <title>Nastrizza – Pizza in Streifen zum Nachbacken</title>
+  <meta name="description" content="Nastrizza – Pizza in Streifen, hauchdünn und knusprig. Teig mit 60 % Hydration, mit der Nudelmaschine ausgerollt, belegt mit allem, was der Kühlschrank hergibt. Rezept und Anleitung zum Nachmachen.">
   <meta name="theme-color" content="#141210">
-  <title>Nastrizza – Pizza in Strisce</title>
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Nastrizza – Pizza in Streifen. Croccante sempre.">
+  <meta property="og:description" content="Hauchdünne Pizza-Streifen aus der Nudelmaschine. Rezept, Teigrechner und 13 Ideen zum Belegen.">
+  <meta property="og:url" content="https://fruthzeug.de/projekte/nastrizza/">
+  <meta property="og:image" content="https://fruthzeug.de/projekte/nastrizza/vorschau.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
   <style>
     :root {
       --bg: #141210;
+      --panel: #1c1916;
       --text: #ece7df;
       --muted: #a39a8c;
       --accent: #c46a34;
@@ -20,74 +31,98 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.7;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
     }
     a { color: var(--accent); }
 
-    .topbar {
-      padding: 0.85rem 1.2rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.95rem;
-    }
+    .topbar { padding: 0.85rem 1.2rem; border-bottom: 1px solid var(--border); }
+    .topbar a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
     .topbar a:hover { color: var(--accent); }
 
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: 2.5rem 1.5rem 4rem;
-      text-align: center;
-    }
-    .logo {
-      width: min(85%, 22rem);
-      height: auto;
-      display: block;
-      margin: 0 auto 2rem;
-      border-radius: 16px;
-    }
-    h1 {
-      font-weight: normal;
-      letter-spacing: 0.04em;
-      font-size: clamp(1.6rem, 5vw, 2.4rem);
-    }
-    .claim {
-      margin-top: 0.6rem;
-      color: var(--muted);
-      font-style: italic;
-      letter-spacing: 0.03em;
-    }
-    .claim .hot { color: var(--accent); }
-    .lead {
-      margin-top: 2rem;
-      color: var(--text);
-    }
-    .soon {
-      display: inline-block;
-      margin-top: 2rem;
-      padding: 0.5rem 1.1rem;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      color: var(--muted);
-      font-size: 0.9rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
+    main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
 
-    footer {
-      text-align: center;
-      padding: 2rem 1.5rem;
-      color: var(--muted);
-      font-size: 0.9rem;
-      border-top: 1px solid var(--border);
+    header.kopf { text-align: center; }
+    .logo { width: min(60%, 14rem); height: auto; display: block; margin: 0 auto 1.4rem; border-radius: 16px; }
+    h1 { font-weight: normal; letter-spacing: 0.04em; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.2; }
+    .claim { margin-top: 0.4rem; color: var(--muted); font-style: italic; letter-spacing: 0.03em; }
+    .claim .hot { color: var(--accent); }
+    .lead { margin: 1.6rem auto 0; max-width: 36rem; }
+
+    .teilen { margin-top: 1.4rem; display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+    button, .knopf {
+      font: inherit; font-size: 0.95rem; cursor: pointer;
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px; padding: 0.45rem 1.1rem;
+      text-decoration: none;
     }
+    button:hover, .knopf:hover { border-color: var(--accent); color: var(--accent); }
+    button.primaer { background: var(--accent); border-color: var(--accent); color: #1a120c; }
+    button.primaer:hover { filter: brightness(1.1); color: #1a120c; }
+    #kopiert { color: var(--muted); font-size: 0.9rem; min-height: 1.4em; text-align: center; margin-top: 0.4rem; }
+
+    nav.inhalt { margin: 2.2rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; justify-content: center; font-size: 0.95rem; }
+    nav.inhalt a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--border); }
+    nav.inhalt a:hover { color: var(--accent); }
+
+    section { margin-top: 3.2rem; }
+    h2 { font-weight: normal; font-size: 1.55rem; letter-spacing: 0.03em; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; margin-bottom: 1rem; }
+    h2 .nr { color: var(--accent); margin-right: 0.4rem; }
+    h3 { font-weight: normal; font-size: 1.15rem; margin: 1.4rem 0 0.4rem; color: var(--accent); }
+    p + p { margin-top: 0.8rem; }
+
+    .karte { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.3rem; }
+
+    /* Teigrechner */
+    .rechner label { display: block; color: var(--muted); font-size: 0.95rem; }
+    .rechner .eingabe { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin: 0.4rem 0 1rem; }
+    .rechner input[type=range] { flex: 1; min-width: 10rem; accent-color: var(--accent); }
+    .rechner output { font-size: 1.2rem; min-width: 5.5rem; }
+    .fuehrung { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .fuehrung button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 0.45rem 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+    td.menge { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: 1rem; }
+    td small { color: var(--muted); display: block; line-height: 1.4; }
+    .hinweis { color: var(--muted); font-size: 0.92rem; margin-top: 0.8rem; }
+
+    ol.schritte { list-style: none; counter-reset: s; }
+    ol.schritte li { counter-increment: s; position: relative; padding: 0 0 1.1rem 2.6rem; }
+    ol.schritte li::before {
+      content: counter(s); position: absolute; left: 0; top: 0.1rem;
+      width: 1.8rem; height: 1.8rem; border-radius: 50%;
+      border: 1px solid var(--accent); color: var(--accent);
+      display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
+    }
+    ol.schritte b { font-weight: normal; color: var(--text); border-bottom: 1px solid var(--accent); }
+
+    .tipps { list-style: none; }
+    .tipps li { padding: 0.5rem 0 0.5rem 1.4rem; position: relative; border-bottom: 1px solid var(--border); }
+    .tipps li::before { content: '—'; position: absolute; left: 0; color: var(--accent); }
+
+    figure { margin: 0; }
+    figure img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border); }
+    figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; text-align: center; font-style: italic; }
+
+    .varianten { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 0.6rem; margin-top: 1.2rem; }
+    .variante { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 0.9rem; line-height: 1.45; }
+    .variante b { font-weight: normal; display: block; }
+    .variante span { color: var(--muted); font-size: 0.9rem; }
+    .variante .n { color: var(--accent); margin-right: 0.3rem; }
+
+    .kuehlschrank { margin-top: 1.4rem; }
+    .baukasten { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.8rem; margin-top: 0.8rem; }
+    .baukasten div { border-left: 2px solid var(--accent); padding-left: 0.8rem; }
+    .baukasten b { font-weight: normal; color: var(--accent); display: block; }
+    .baukasten span { color: var(--muted); font-size: 0.92rem; }
+
+    footer { text-align: center; padding: 2rem 1.5rem; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--border); }
     footer a { color: var(--muted); }
+
+    @media print {
+      :root { --bg: #fff; --panel: #fff; --text: #111; --muted: #555; --border: #ccc; --accent: #9a4a1c; }
+      .topbar, .teilen, #kopiert, nav.inhalt, .fuehrung, .rechner .eingabe input { display: none; }
+      section { margin-top: 1.6rem; break-inside: avoid-page; }
+      figure { break-before: page; }
+    }
   </style>
 </head>
 <body>
@@ -96,20 +131,207 @@
   </div>
 
   <main>
-    <img class="logo" src="logo.jpg" alt="Nastrizza – Pizza in Strisce">
-    <h1>Nastrizza</h1>
-    <p class="claim">Pizza in strisce. <span class="hot">Croccante</span> sempre.</p>
+    <header class="kopf">
+      <img class="logo" src="logo.jpg" alt="Nastrizza-Logo">
+      <h1>Nastrizza</h1>
+      <p class="claim">Pizza in strisce. <span class="hot">Croccante</span> sempre.</p>
+      <p class="lead">
+        Pizza in langen Streifen, hauchdünn mit der Nudelmaschine ausgerollt und knusprig gebacken.
+        Der Teig ist ein ganz normaler Pizzateig. Belegt wird mit allem, was der Kühlschrank hergibt.
+        Hier steht alles, was du zum Nachmachen brauchst.
+      </p>
+      <div class="teilen">
+        <button class="primaer" id="teilen-btn" type="button">Link teilen</button>
+        <button id="drucken-btn" type="button">Rezept drucken</button>
+      </div>
+      <p id="kopiert" aria-live="polite"></p>
+      <nav class="inhalt" aria-label="Inhalt">
+        <a href="#teig">Teig</a>
+        <a href="#ausrollen">Ausrollen</a>
+        <a href="#belegen">Belegen &amp; Backen</a>
+        <a href="#ideen">13 Ideen</a>
+        <a href="#kuehlschrank">Was der Kühlschrank hergibt</a>
+        <a href="#tipps">Tipps</a>
+      </nav>
+    </header>
 
-    <p class="lead">
-      Knusprige Pizza in Streifen – hauchdünn gebacken, immer croccante.
-      Hier entsteht gerade etwas Feines.
-    </p>
+    <section id="teig">
+      <h2><span class="nr">1</span>Der Teig: 60 % Hydration</h2>
+      <p>
+        Ein ganz normaler Pizzateig: Auf 100 g Mehl kommen 60 g Wasser. Mit dieser eher festen
+        Hydration lässt sich der Teig problemlos durch die Nudelmaschine drehen, ohne zu kleben.
+      </p>
 
-    <span class="soon">Bald mehr &middot; est. 2026</span>
+      <div class="karte rechner" style="margin-top:1.2rem">
+        <label for="mehl">Teigrechner: Wie viel Mehl?</label>
+        <div class="eingabe">
+          <input type="range" id="mehl" min="200" max="1500" step="50" value="500">
+          <output id="mehl-wert" for="mehl">500 g</output>
+        </div>
+        <div class="fuehrung" role="group" aria-label="Teigführung">
+          <button type="button" data-f="kurz" aria-pressed="true">Heute backen (ca. 3 h)</button>
+          <button type="button" data-f="kalt" aria-pressed="false">Morgen backen (Kühlschrank)</button>
+        </div>
+        <table>
+          <tbody>
+            <tr><td>Mehl<small>Pizzamehl Tipo 00 oder Weizenmehl Type 550</small></td><td class="menge" id="m-mehl"></td></tr>
+            <tr><td>Wasser (60 %)<small>lauwarm für heute, kalt für die Kühlschrankführung</small></td><td class="menge" id="m-wasser"></td></tr>
+            <tr><td>Salz (2,5 %)</td><td class="menge" id="m-salz"></td></tr>
+            <tr><td>Olivenöl (2 %)<small>optional, macht den Teig geschmeidiger</small></td><td class="menge" id="m-oel"></td></tr>
+            <tr><td>Hefe<small id="hefe-info"></small></td><td class="menge" id="m-hefe"></td></tr>
+          </tbody>
+        </table>
+        <p class="hinweis" id="ergebnis"></p>
+      </div>
+
+      <h3>So geht der Teig</h3>
+      <ol class="schritte">
+        <li>Hefe im Wasser auflösen, mit dem Mehl verrühren. Salz und Öl erst danach dazugeben.</li>
+        <li>Etwa <b>8–10 Minuten kneten</b> (Maschine oder Hand), bis der Teig glatt und geschmeidig ist.</li>
+        <li id="schritt-gare"></li>
+        <li>In <b>Portionen zu ca. 120–150 g</b> teilen und abgedeckt noch einmal ca. 30 Minuten entspannen lassen. Danach lässt er sich viel leichter ausrollen.</li>
+      </ol>
+    </section>
+
+    <section id="ausrollen">
+      <h2><span class="nr">2</span>Ausrollen mit der Nudelmaschine</h2>
+      <p>
+        Das ist der eigentliche Trick: Statt mit dem Nudelholz kommt der Teig durch eine
+        Nudelmaschine, zum Beispiel eine Marcato Atlas. So wird er gleichmäßig blattdünn.
+      </p>
+      <ol class="schritte" style="margin-top:1rem">
+        <li>Eine Teigportion leicht bemehlen und flach drücken.</li>
+        <li>Auf der <b>dicksten Stufe (0)</b> durchdrehen, einmal zusammenfalten und noch einmal durch. Das macht die Ränder gerade.</li>
+        <li>Dann Stufe für Stufe dünner: 1, 2, 3 und zum Schluss <b>Stufe 4</b>. Das ergibt etwa <b>1,5–2 mm</b>, also Blattstärke.</li>
+        <li>Klebt der Teig, zwischendurch dünn mit Mehl oder Hartweizengrieß bestäuben.</li>
+        <li>Die langen Bahnen auf Backpapier legen. Wer mag, schneidet sie auf Blechlänge und halbiert sie der Länge nach für schmalere Streifen.</li>
+        <li>Mit einer Gabel ein paar Mal einstechen. Dann wölbt sich der Teig beim Backen nicht.</li>
+      </ol>
+      <p class="hinweis">Keine Nudelmaschine? Dann mit dem Nudelholz so dünn wie möglich ausrollen. Es dauert länger, funktioniert aber auch.</p>
+    </section>
+
+    <section id="belegen">
+      <h2><span class="nr">3</span>Belegen &amp; Backen</h2>
+      <ol class="schritte">
+        <li>Ofen auf <b>höchste Stufe</b> vorheizen (Ober-/Unterhitze, meist 250–280 °C), Blech oder Pizzastein gleich mit.</li>
+        <li>Basis dünn auftragen: <b>Pomodoro</b> (passierte Tomaten mit Salz und Oregano) oder für die weißen Varianten <b>Besciamella</b>.</li>
+        <li><b>Sparsam belegen.</b> Weniger ist mehr, sonst wird der dünne Teig nicht knusprig.</li>
+        <li>Auf dem heißen Blech oder Stein etwa <b>6–10 Minuten</b> backen, bis die Ränder goldbraun sind. Das hängt vom Ofen ab, also beim ersten Mal zuschauen.</li>
+        <li>Frisches wie Rucola, Basilikum, Grana-Späne, Sumach oder Zitronenschale <b>erst nach dem Backen</b> drauf.</li>
+        <li>Kurz abkühlen lassen und in Stücke schneiden oder brechen. Abgekühlt wird es noch knuspriger.</li>
+      </ol>
+
+      <h3>Schnelle Besciamella für die „Bianca“-Varianten</h3>
+      <p>
+        20 g Butter schmelzen, 20 g Mehl einrühren, 250 ml Milch nach und nach unter Rühren dazu,
+        aufkochen, bis sie dick wird. Mit Salz, Pfeffer und Muskat würzen. Das reicht für etwa 6–8 Streifen.
+      </p>
+    </section>
+
+    <section id="ideen">
+      <h2><span class="nr">4</span>13 Ideen zum Belegen</h2>
+      <p>Das sind nur Anregungen, keine Vorschriften.</p>
+      <figure style="margin-top:1.2rem">
+        <a href="varianten.jpg" target="_blank" rel="noopener"><img src="varianten.jpg" width="1122" height="1402" loading="lazy" alt="Übersicht: 13 Nastrizza-Varianten als lange Pizzastreifen, von Margherita bis Prosciutto affumicato"></a>
+        <figcaption>Antippen für die große Ansicht</figcaption>
+      </figure>
+
+      <div class="varianten">
+        <div class="variante"><b><span class="n">1</span>Margherita al basilico</b><span>Tomate, Mozzarella, Kirschtomaten, Olivenöl, Basilikum</span></div>
+        <div class="variante"><b><span class="n">2</span>Salame al finocchio</b><span>Tomate, Salami, Fenchelsamen, Olivenöl</span></div>
+        <div class="variante"><b><span class="n">3</span>Prosciutto e funghi</b><span>Besciamella, Kochschinken, Champignons, Olivenöl</span></div>
+        <div class="variante"><b><span class="n">4</span>Tonno al sumacco</b><span>Tomate, Thunfisch, rote Zwiebel, schwarze Oliven, Sumach, Olivenöl</span></div>
+        <div class="variante"><b><span class="n">5</span>Bianca al finocchio</b><span>Besciamella, Fenchel, Olivenöl, schwarzer Pfeffer</span></div>
+        <div class="variante"><b><span class="n">6</span>Bianca di zucchine e caprino</b><span>Besciamella, Zucchini, Ziegenkäse, Olivenöl, Pfeffer</span></div>
+        <div class="variante"><b><span class="n">7</span>Bianca al prosciutto</b><span>Besciamella, Kochschinken, Champignons, Olivenöl</span></div>
+        <div class="variante"><b><span class="n">8</span>Piccante</b><span>Tomate, scharfe Salami, Peperoncino, rote Zwiebel</span></div>
+        <div class="variante"><b><span class="n">9</span>Bianca di finocchio e mela</b><span>Besciamella, Fenchel, Apfel, Walnüsse, Olivenöl</span></div>
+        <div class="variante"><b><span class="n">10</span>Tonno piccante</b><span>Tomate, Thunfisch, rote Zwiebel, Peperoncino, Olivenöl</span></div>
+        <div class="variante"><b><span class="n">11</span>Caprino al sumacco</b><span>Tomate, Ziegenkäse, rote Zwiebel, Rucola, Sumach, Olivenöl</span></div>
+        <div class="variante"><b><span class="n">12</span>Zucchine, limone e pepe</b><span>Besciamella, Zucchini, Zitronenschale, Olivenöl, Pfeffer</span></div>
+        <div class="variante"><b><span class="n">13</span>Prosciutto affumicato</b><span>Besciamella, geräucherter Schinken, Grana-Späne, Rucola, Olivenöl</span></div>
+      </div>
+    </section>
+
+    <section id="kuehlschrank">
+      <h2><span class="nr">5</span>Alles, was der Kühlschrank hergibt</h2>
+      <p>
+        Nastrizza ist Resteküche im besten Sinn. Nimm eine Basis, ein oder zwei Hauptzutaten
+        und etwas Frisches obendrauf. Das passt fast immer.
+      </p>
+      <div class="baukasten kuehlschrank">
+        <div><b>Basis</b><span>Tomate, Besciamella, Crème fraîche, Frischkäse, Pesto oder einfach nur Olivenöl mit Knoblauch</span></div>
+        <div><b>Käse</b><span>Mozzarella, Ziegenkäse, Feta, Gorgonzola, Bergkäse, Reste vom Käsebrett</span></div>
+        <div><b>Hauptsache</b><span>Salami, Schinken, Speck, Thunfisch, Gemüsereste, Pilze, Kartoffelscheiben, Oliven</span></div>
+        <div><b>Würze</b><span>Fenchelsamen, Chili, Sumach, Rosmarin, Kapern, Zitronenschale, grobes Salz</span></div>
+        <div><b>Nach dem Backen</b><span>Rucola, Kräuter, Grana-Späne, ein Spritzer gutes Olivenöl, Honig zu Ziegenkäse</span></div>
+      </div>
+    </section>
+
+    <section id="tipps">
+      <h2><span class="nr">6</span>Tipps</h2>
+      <ul class="tipps">
+        <li><b style="font-weight:normal;color:var(--accent)">Wasserreiches Gemüse</b> wie Zucchini oder Tomaten sehr dünn schneiden, kurz salzen und abtupfen. Sonst weicht der Teig durch.</li>
+        <li>Mozzarella gut abtropfen lassen oder in kleine Stücke zupfen.</li>
+        <li>Lieber zwei Bleche nacheinander backen als eins zu voll machen. Die Hitze muss an den Teig kommen.</li>
+        <li>Ausgerollte Bahnen lassen sich auf Backpapier gestapelt und abgedeckt etwa eine Stunde aufheben. Praktisch, wenn Gäste kommen.</li>
+        <li>Übrig gebliebener Teig hält sich im Kühlschrank 2–3 Tage und wird dabei sogar aromatischer.</li>
+        <li>Nastrizza schmeckt warm und kalt. Ideal als Aperitivo, zum Teilen und zum Mitnehmen.</li>
+      </ul>
+    </section>
   </main>
 
   <footer>
-    <p>&copy; 2026 Carl &middot; Privat &amp; nicht-kommerziell</p>
+    <p>&copy; 2026 Carl &middot; Privat &amp; nicht-kommerziell &middot; Nachbacken ausdrücklich erwünscht</p>
   </footer>
+
+  <script>
+    (function () {
+      var mehl = document.getElementById('mehl');
+      var wert = document.getElementById('mehl-wert');
+      var fuehrung = 'kurz';
+      function g(x) { return x < 10 ? (Math.round(x * 10) / 10).toString().replace('.', ',') + ' g' : Math.round(x) + ' g'; }
+      function rechne() {
+        var m = +mehl.value;
+        wert.textContent = m + ' g';
+        document.getElementById('m-mehl').textContent = m + ' g';
+        document.getElementById('m-wasser').textContent = Math.round(m * 0.6) + ' g';
+        document.getElementById('m-salz').textContent = g(m * 0.025);
+        document.getElementById('m-oel').textContent = g(m * 0.02);
+        var kurz = fuehrung === 'kurz';
+        document.getElementById('m-hefe').textContent = kurz ? g(m * 0.014) + ' frisch' : g(m * 0.002) + ' frisch';
+        document.getElementById('hefe-info').textContent = kurz
+          ? 'oder ' + g(m * 0.005) + ' Trockenhefe'
+          : 'oder ' + g(m * 0.0008) + ' Trockenhefe. Eine Messerspitze reicht.';
+        document.getElementById('schritt-gare').innerHTML = kurz
+          ? 'Abgedeckt <b>ca. 2 Stunden</b> bei Raumtemperatur gehen lassen, bis er sichtbar aufgegangen ist.'
+          : 'Kurz bei Raumtemperatur anspringen lassen (ca. 1 Stunde), dann abgedeckt <b>12–24 Stunden in den Kühlschrank</b>. Eine Stunde vor dem Ausrollen herausnehmen.';
+        var teig = m * (1 + 0.6 + 0.025 + 0.02);
+        var streifen = Math.round(teig / 135);
+        document.getElementById('ergebnis').textContent = 'Ergibt ca. ' + Math.round(teig) + ' g Teig, also etwa ' + streifen + ' Portionen zu je 135 g.';
+      }
+      mehl.addEventListener('input', rechne);
+      document.querySelectorAll('.fuehrung button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          fuehrung = b.dataset.f;
+          document.querySelectorAll('.fuehrung button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          rechne();
+        });
+      });
+      rechne();
+
+      var hinweis = document.getElementById('kopiert');
+      var url = 'https://fruthzeug.de/projekte/nastrizza/';
+      document.getElementById('teilen-btn').addEventListener('click', function () {
+        var daten = { title: 'Nastrizza – Pizza in Streifen', text: 'Hauchdünne Pizza-Streifen aus der Nudelmaschine. Rezept zum Nachbacken:', url: url };
+        if (navigator.share) { navigator.share(daten).catch(function () {}); return; }
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(function () { hinweis.textContent = 'Link kopiert: ' + url; },
+            function () { hinweis.textContent = url; });
+        } else { hinweis.textContent = url; }
+      });
+      document.getElementById('drucken-btn').addEventListener('click', function () { window.print(); });
+    })();
+  </script>
 </body>
 </html>
