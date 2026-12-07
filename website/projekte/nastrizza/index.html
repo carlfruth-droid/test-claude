@@ -156,6 +156,7 @@
     .chip.gut::before { content: '●●'; letter-spacing: -0.15em; }
     .chip.spez::before { content: '●'; }
     .konf .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); border-style: solid; color: #1a120c; }
+    .konf .chip.primaer-chip { background: var(--accent); border-color: var(--accent); color: #1a120c; }
     .chip.gewaehlt { opacity: 0.35; cursor: default; }
     .chip:disabled { opacity: 0.35; cursor: not-allowed; }
     .gruppe { margin-top: 0.9rem; }
@@ -202,6 +203,19 @@
     .plan-tab td.zeit { white-space: nowrap; color: var(--accent); padding-right: 0.8rem; font-variant-numeric: tabular-nums; }
     .plan-tab th { text-align: left; font-weight: normal; color: var(--muted); font-size: 0.85rem; padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
     .mengen-gr { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 0.9rem; }
+    .diaet-wahl { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.6rem; color: var(--muted); font-size: 0.92rem; }
+    .flag { display: inline-block; font-size: 0.75rem; letter-spacing: 0.04em; border-radius: 999px; padding: 0.05rem 0.5rem; margin-left: 0.35rem; vertical-align: 2px; border: 1px solid; }
+    .flag.vegan { color: #8fd18c; border-color: #8fd18c; }
+    .flag.vegetarisch { color: #c9d68a; border-color: #c9d68a; }
+    .ergebnis.overlay { position: sticky; bottom: 0.6rem; z-index: 5; box-shadow: 0 -6px 24px rgba(0,0,0,.55); border-color: var(--accent); padding: 0.8rem 1rem; }
+    .ergebnis.overlay .titel { font-size: 1.05rem; line-height: 1.35; }
+    .ergebnis.overlay details { margin-top: 0.3rem; }
+    .ergebnis.overlay details summary { color: var(--muted); font-size: 0.88rem; cursor: pointer; }
+    .ergebnis.overlay .knoepfe { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.6rem; align-items: center; }
+    .ergebnis.overlay .ok { color: var(--sehr); font-size: 0.88rem; }
+    .optionen { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 1rem; color: var(--muted); font-size: 0.95rem; }
+    .optionen label { display: flex; align-items: center; gap: 0.35rem; color: var(--text); cursor: pointer; }
+    .optionen input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; }
     .aktionen { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
 
     @media print {
@@ -209,7 +223,7 @@
       .topbar, .teilen, #kopiert, nav.inhalt, .fuehrung, .rechner .eingabe input, #konfigurator, .zum-konf, .alle-auf, #nastrizzata { display: none; }
       body.nur-plan main > header, body.nur-plan main > section:not(#nastrizzata) { display: none; }
       body.nur-plan #nastrizzata { display: block; }
-      body.nur-plan #nastrizzata .karte.rechner, body.nur-plan #nastrizzata .aktionen, body.nur-plan .gang .steuer, body.nur-plan #e-summe, body.nur-plan #nastrizzata > details > p, body.nur-plan #nastrizzata .hinweis { display: none; }
+      body.nur-plan #nastrizzata .karte.rechner, body.nur-plan #nastrizzata .aktionen, body.nur-plan .gang .steuer, body.nur-plan #e-summe, body.nur-plan #nastrizzata > details > p, body.nur-plan #nastrizzata .hinweis, body.nur-plan .optionen { display: none; }
       section { margin-top: 1.6rem; break-inside: avoid-page; }
       figure { break-before: page; }
     }
@@ -452,6 +466,12 @@
         <button type="button" id="m-bau" aria-pressed="true">Zusammenstellen</button>
         <button type="button" id="m-plan" aria-pressed="false">Planmodus: Was hab ich da?</button>
       </div>
+      <div class="diaet-wahl" role="group" aria-label="Ernährung">
+        <span>Ernährung:</span>
+        <button type="button" class="chip" data-di="alle" aria-pressed="true">alles</button>
+        <button type="button" class="chip" data-di="veg" aria-pressed="false">vegetarisch</button>
+        <button type="button" class="chip" data-di="vegan" aria-pressed="false">vegan</button>
+      </div>
       <div class="stufe-leg" aria-hidden="true">
         <span class="l-sehr">sehr gut geeignet</span>
         <span class="l-gut">passt gut</span>
@@ -459,13 +479,14 @@
       </div>
 
       <div id="k-bau">
+        <label class="filter" style="margin-top:0.2rem"><input type="checkbox" id="k-vorrat"> nur meinen Vorrat verwenden <span id="k-vorrat-info" class="zaehler"></span></label>
         <h3>1. Grundbelag</h3>
         <div class="chips" id="k-basis" role="group" aria-label="Grundbelag"></div>
         <h3>2. Deine Auswahl <em class="zaehler" id="k-zahl"></em></h3>
         <div class="auswahl" id="k-auswahl" aria-live="polite"></div>
         <label class="filter"><input type="checkbox" id="k-filter"> nur sehr gut geeignete zeigen</label>
         <div id="k-pool"></div>
-        <div class="karte ergebnis" id="k-ergebnis" hidden></div>
+        <div class="karte ergebnis overlay" id="k-ergebnis" hidden></div>
       </div>
 
       <div id="k-plan" class="plan" hidden>
@@ -475,6 +496,7 @@
         <div id="p-pool"></div>
         <div class="aktionen">
           <button type="button" class="primaer" id="p-los">Vorschläge erzeugen</button>
+          <button type="button" id="p-selbst">Mit meinem Vorrat selbst zusammenstellen</button>
           <button type="button" id="p-leer">Auswahl leeren</button>
         </div>
         <div class="vorschlaege" id="p-ergebnis" aria-live="polite"></div>
@@ -487,8 +509,8 @@
       <details>
       <summary><h2><span class="nr">9</span>Nastrizzata planen</h2></summary>
       <p>
-        Eine Nastrizzata ist ein Abend mit mehreren Nastrizze hintereinander. Stell die Abfolge zusammen,
-        dann gibt es den Ablaufplan, die Gesamtmengen zum Einkaufen und einen Eventplan mit Uhrzeiten.
+        Eine Nastrizzata ist ein Abend mit mehreren Nastrizze hintereinander. Stell die Abfolge zusammen
+        und wähle, was du brauchst: Ablaufplan, Einkaufsliste und Zeitplan.
       </p>
       <div class="karte rechner" style="margin-top:1rem">
         <div class="eformular">
@@ -513,12 +535,15 @@
       <p class="hinweis" id="e-summe"></p>
 
       <div id="e-ausgabe" hidden>
-        <h3>Ablaufplan</h3>
-        <div id="e-ablauf"></div>
-        <h3>Gesamtmengen</h3>
-        <div id="e-mengen"></div>
-        <h3>Eventplan</h3>
-        <div id="e-event"></div>
+        <div class="optionen" role="group" aria-label="Ausgaben">
+          <span>Anzeigen:</span>
+          <label><input type="checkbox" data-opt="ablauf"> Ablaufplan</label>
+          <label><input type="checkbox" data-opt="einkauf"> Einkaufsliste</label>
+          <label><input type="checkbox" data-opt="zeit"> Zeitplan</label>
+        </div>
+        <div data-teil="ablauf"><h3>Ablaufplan</h3><div id="e-ablauf"></div></div>
+        <div data-teil="einkauf"><h3>Einkaufsliste</h3><div id="e-mengen"></div></div>
+        <div data-teil="zeit"><h3>Zeitplan</h3><div id="e-event"></div></div>
         <div class="aktionen">
           <button type="button" class="primaer" id="e-kopie">Plan als Text kopieren</button>
           <button type="button" id="e-druck">Plan drucken</button>
@@ -545,8 +570,16 @@
         { id: 'ricotta', n: 'Ricotta', art: 'Bianca' },
         { id: 'frischkaese', n: 'Frischkäse', art: 'Bianca' },
         { id: 'pesto', n: 'Pesto', art: 'Verde' },
-        { id: 'olio', n: 'Olivenöl & Knoblauch', art: 'Aglio e olio' }
+        { id: 'olio', n: 'Olivenöl & Knoblauch', art: 'Aglio e olio' },
+        // vegane Alternativen (wie = verhält sich geschmacklich wie)
+        { id: 'vcreme', n: 'Vegane Crème fraîche', art: 'Bianca', wie: 'creme', d: 'vegan' },
+        { id: 'vbesc', n: 'Vegane Besciamella', art: 'Bianca', wie: 'besciamella', d: 'vegan' },
+        { id: 'cashew', n: 'Cashew-Creme', art: 'Bianca', wie: 'creme', d: 'vegan' },
+        { id: 'vfrisch', n: 'Veganer Frischkäse', art: 'Bianca', wie: 'frischkaese', d: 'vegan' },
+        { id: 'tofuricotta', n: 'Tofu-Ricotta', art: 'Bianca', wie: 'ricotta', d: 'vegan' },
+        { id: 'vpesto', n: 'Veganes Pesto (ohne Käse)', art: 'Verde', wie: 'pesto', d: 'vegan' }
       ];
+      BASEN.forEach(function (b) { if (!b.d) b.d = (b.id === 'pomodoro' || b.id === 'olio') ? 'vegan' : 'veg'; });
       // Geschmacksprofile: M milder Käse, W würziger Käse, F Frisch-/Salzkäse, H Hartkäse, Wu Fleisch/Wurst, Fi Fisch,
       // Me mediterranes Gemüse, Er erdiges Gemüse, Ze Zwiebeliges, Sa säuerlich/salzig, Sc scharf, Ob Obst, Nu Nüsse,
       // Gr frische Kräuter/Grünes, Su süß, X neutral
@@ -554,7 +587,7 @@
         ['kaese', 'Käse', [
           'mozzarella|Mozzarella|M', 'burrata|Burrata|M|1', 'scamorza|Scamorza (geräuchert)|W', 'taleggio|Taleggio|W',
           'gorgonzola|Gorgonzola|W', 'brie|Brie / Camembert|W', 'bergkaese|Bergkäse|W H', 'caprino|Ziegenkäse|F',
-          'feta|Feta|F', 'grana|Grana / Parmesan|H|1', 'pecorino|Pecorino|H']],
+          'feta|Feta|F', 'grana|Grana / Parmesan|H|1', 'pecorino|Pecorino|H', 'vmozz|Veganer Mozzarella|M', 'vkaese|Veganer Reibekäse|H']],
         ['fleisch', 'Fleisch & Fisch', [
           'salame|Salami|Wu', 'piccante|Scharfe Salami|Wu Sc', 'nduja|’Nduja|Wu Sc', 'cotto|Kochschinken|Wu',
           'crudo|Parmaschinken|Wu|1', 'speck|Speck|Wu', 'salsiccia|Salsiccia / Brät|Wu', 'mortadella|Mortadella|Wu|1',
@@ -620,7 +653,8 @@
       ZUTATEN.forEach(function (g) {
         g[2].forEach(function (e) {
           var t = e.split('|');
-          Z[t[0]] = { id: t[0], n: t[1], tags: t[2].split(' '), nach: t[3] === '1', g: g[0] };
+          var d = g[0] === 'fleisch' ? 'f' : (g[0] === 'kaese' && t[0].charAt(0) !== 'v') || t[0] === 'honig' ? 'veg' : 'vegan';
+          Z[t[0]] = { id: t[0], n: t[1], tags: t[2].split(' '), nach: t[3] === '1', g: g[0], d: d };
           ORD.push(t[0]);
         });
       });
@@ -643,7 +677,9 @@
         pesto: { M: 2, H: 2, W: 1, F: 2, Wu: 1, Fi: 1, Me: 2, Er: 1, Ze: 1, Sa: 1, Sc: 1, Ob: 0, Nu: 2, Gr: 2, Su: 0 },
         olio: { M: 2, H: 2, W: 1, F: 2, Wu: 2, Fi: 2, Me: 2, Er: 2, Ze: 2, Sa: 2, Sc: 2, Ob: 1, Nu: 1, Gr: 2, Su: 1 }
       };
+      function bw(b) { var x = basisName(b); return (x && x.wie) || b; }
       function basisWert(b, z) {
+        b = bw(b);
         if (z === 'sardellen' && b === 'besciamella') return 0;
         var m = 2;
         Z[z].tags.forEach(function (t) { var v = BT[b][t]; if (v === undefined) v = 1; if (v < m) m = v; });
@@ -676,7 +712,7 @@
           if (keys.some(function (k) { return g.gut.indexOf(k) >= 0; })) return 2;
           return 1;
         }
-        if (b) w.push(eins([b]));
+        if (b) w.push(eins([bw(b)]));
         gew.forEach(function (z) { w.push(eins(Z[z].tags)); });
         return w.length ? w : [1];
       }
@@ -684,11 +720,26 @@
       var NAME = { sehr: 'sehr gut geeignet', gut: 'passt gut', spez: 'speziell' };
       var RANG = { sehr: 0, gut: 1, spez: 2 };
       function basisName(b) { return BASEN.filter(function (x) { return x.id === b; })[0]; }
+      // Ernährung: vegan, vegetarisch oder mit Fleisch/Fisch
+      function diaet(b, zut) {
+        var alle = zut.map(function (z) { return Z[z].d; }).concat([basisName(b).d]);
+        if (alle.indexOf('f') >= 0) return null;
+        return alle.indexOf('veg') >= 0 ? 'vegetarisch' : 'vegan';
+      }
+      function flagHtml(b, zut) { var d = diaet(b, zut); return d ? '<span class="flag ' + d + '">' + d + '</span>' : ''; }
+      var diaetFilter = 'alle';
+      function erlaubt(d) { return diaetFilter === 'alle' || (diaetFilter === 'veg' ? d !== 'f' : d === 'vegan'); }
       function speicher(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
       // ---------- Zusammenstellen ----------
       var MAX = 3;
-      var basis = null, haupt = [], gewuerz = [], frisch = [], nurSehr = false;
+      var basis = null, haupt = [], gewuerz = [], frisch = [], nurSehr = false, nurVorrat = false;
+      function imVorrat(art, id) {
+        if (!nurVorrat) return true;
+        if (art === 'b') return !vorrat.b.length || vorrat.b.indexOf(id) >= 0;
+        if (art === 'g') return !vorrat.g.length || vorrat.g.indexOf(id) >= 0;
+        return vorrat.z.indexOf(id) >= 0;
+      }
       var elBasis = document.getElementById('k-basis'), elAusw = document.getElementById('k-auswahl'),
           elPool = document.getElementById('k-pool'), elErg = document.getElementById('k-ergebnis');
 
@@ -703,11 +754,17 @@
       }
       function alle() { return haupt.concat(frisch); }
 
-      function zeichne() {
+      function zeichne(behalteMeldung) {
+        if (!behalteMeldung) hinzuMeldung = '';
         elBasis.innerHTML = '';
         BASEN.forEach(function (b) {
-          elBasis.appendChild(chip(b.n, '', basis === b.id, function () { basis = b.id; zeichne(); }));
+          if (basis !== b.id && (!erlaubt(b.d) || !imVorrat('b', b.id))) return;
+          elBasis.appendChild(chip(b.n + (b.d === 'vegan' && b.wie ? ' 🌱' : ''), '', basis === b.id, function () { basis = b.id; zeichne(); }));
         });
+        var info = document.getElementById('k-vorrat-info');
+        var vz = vorrat.b.length + vorrat.z.length + vorrat.g.length;
+        info.textContent = vz ? '(' + vz + ' Sachen im Vorrat)' : '(Vorrat im Planmodus antippen)';
+        var vk = document.getElementById('k-vorrat'); vk.checked = nurVorrat; vk.disabled = !vz;
 
         // Auswahl, frei in der Reihenfolge, Antippen entfernt
         document.getElementById('k-zahl').textContent = haupt.length + ' / ' + MAX + ' Zutaten · Gewürze & Frisches beliebig';
@@ -743,6 +800,7 @@
           reihe.forEach(function (r) {
             var an = liste.indexOf(r.id) >= 0;
             if (nurSehr && basis && r.st !== 'sehr' && !an) return;
+            if (!an && (!erlaubt(Z[r.id].d) || !imVorrat('z', r.id))) return;
             chips.appendChild(chip(Z[r.id].n, r.st || '', an, function () {
               if (an) liste.splice(liste.indexOf(r.id), 1);
               else if (!voll) liste.push(r.id);
@@ -752,6 +810,7 @@
           });
           box.appendChild(chips);
           if (n) elPool.appendChild(box);
+          else if (nurVorrat && !istFrisch) { box.appendChild(document.createElement('div')).className = 'hinweis'; box.lastChild.textContent = 'nichts davon im Vorrat'; elPool.appendChild(box); }
           if (g[0] === 'obst') elPool.appendChild(gewuerzBox());
         });
         ergebnis();
@@ -765,6 +824,7 @@
         reihe.forEach(function (r) {
           var an = gewuerz.indexOf(r.id) >= 0;
           if (nurSehr && basis && r.st !== 'sehr' && !an) return;
+          if (!an && !imVorrat('g', r.id)) return;
           chips.appendChild(chip(GW[r.id].n, r.st || '', an, function () {
             if (an) gewuerz.splice(gewuerz.indexOf(r.id), 1); else gewuerz.push(r.id);
             zeichne();
@@ -781,26 +841,43 @@
         return schlecht;
       }
 
+      var hinzuMeldung = '';
       function ergebnis() {
         var zut = alle();
         if (!basis || !zut.length) { elErg.hidden = true; return; }
         elErg.hidden = false;
         var st = gesamt(basis, zut, gewuerz), bn = basisName(basis);
         var vorher = haupt.map(function (z) { return Z[z].n; }), nachher = frisch.concat(haupt.filter(function (z) { return Z[z].nach; })).map(function (z) { return Z[z].n; });
-        var txt = { sehr: 'Stimmige Kombination, die passt richtig gut zusammen.', gut: 'Passt gut. Probier es aus.', spez: 'Eine spezielle Mischung. Kann überraschend gut sein, ist aber nicht jedermanns Sache.' };
-        elErg.innerHTML = '<div class="titel">Nastrizza ' + bn.art + ': ' + bn.n + (vorher.length ? ', ' + vorher.join(', ') : '') + '</div>' +
-          '<div class="bewertung ' + st + '">' + NAME[st].charAt(0).toUpperCase() + NAME[st].slice(1) + '. ' + txt[st] + '</div>' +
+        var txt = { sehr: 'Stimmige Kombination.', gut: 'Passt gut, probier es aus.', spez: 'Speziell, kann überraschend gut sein.' };
+        elErg.innerHTML = '<div class="titel">Nastrizza ' + bn.art + ': ' + bn.n + (vorher.length ? ', ' + vorher.join(', ') : '') + flagHtml(basis, zut) + '</div>' +
+          '<div class="bewertung ' + st + '">' + NAME[st].charAt(0).toUpperCase() + NAME[st].slice(1) + ' · ' + txt[st] + '</div>' +
+          '<details><summary>Details ▾</summary>' +
           (gewuerz.length ? '<p>Gewürzt mit ' + gewuerz.map(function (g) { return GW[g].n; }).join(', ') + '.</p>' : '') +
           (nachher.length ? '<p>Erst nach dem Backen drauf: ' + nachher.join(', ') + '.</p>' : '') +
-          '<p>Dann mit dem Schieber auf den heißen Backstein, 3–5 Minuten, fertig.</p>';
-        var zu = chip('+ Zur Nastrizzata', '', false, function () {
-          window.Nastrizzata.dazu({ b: basis, z: haupt.slice(), g: gewuerz.slice(), f: frisch.slice() });
-        });
-        zu.style.marginTop = '0.7rem';
-        elErg.appendChild(zu);
+          '<p>Mit dem Schieber auf den heißen Backstein, 3–5 Minuten, fertig.</p></details>';
+        var kn = document.createElement('div'); kn.className = 'knoepfe';
+        kn.appendChild(chip('+ Zur Nastrizzata', 'primaer-chip', false, function () {
+          var n = window.Nastrizzata.dazu({ b: basis, z: haupt.slice(), g: gewuerz.slice(), f: frisch.slice() });
+          hinzuMeldung = '✓ als Gang ' + n + ' hinzugefügt';
+          ergebnis();
+        }));
+        kn.appendChild(chip('Neu anfangen', '', false, function () { haupt = []; gewuerz = []; frisch = []; hinzuMeldung = ''; zeichne(); }));
+        if (hinzuMeldung) {
+          var ok = document.createElement('a'); ok.className = 'ok'; ok.href = '#nastrizzata'; ok.textContent = hinzuMeldung + ' → zur Nastrizzata';
+          ok.addEventListener('click', function () { var d = document.querySelector('#nastrizzata > details'); if (d) d.open = true; });
+          kn.appendChild(ok);
+        }
+        elErg.appendChild(kn);
       }
 
-      document.getElementById('k-filter').addEventListener('change', function (e) { nurSehr = e.target.checked; zeichne(); });
+      document.getElementById('k-filter').addEventListener('change', function (e) { nurSehr = e.target.checked; zeichne(true); });
+      document.getElementById('k-vorrat').addEventListener('change', function (e) { nurVorrat = e.target.checked; zeichne(true); });
+      function setzeDiaet(d) {
+        diaetFilter = d; speicher('nastrizza-diaet', d);
+        document.querySelectorAll('[data-di]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.di === d ? 'true' : 'false'); });
+        zeichne(true); zeichnePlan();
+      }
+      document.querySelectorAll('[data-di]').forEach(function (b) { b.addEventListener('click', function () { setzeDiaet(b.dataset.di); }); });
 
       // ---------- Planmodus ----------
       var vorrat = speicher('nastrizza-vorrat') || { b: [], z: [], g: [] };
@@ -809,13 +886,13 @@
       function umschalten(liste, id) { var i = liste.indexOf(id); if (i >= 0) liste.splice(i, 1); else liste.push(id); speicher('nastrizza-vorrat', vorrat); zeichnePlan(); }
       function zeichnePlan() {
         elPB.innerHTML = '';
-        BASEN.forEach(function (b) { elPB.appendChild(chip(b.n, '', vorrat.b.indexOf(b.id) >= 0, function () { umschalten(vorrat.b, b.id); })); });
+        BASEN.forEach(function (b) { if (!erlaubt(b.d) && vorrat.b.indexOf(b.id) < 0) return; elPB.appendChild(chip(b.n, '', vorrat.b.indexOf(b.id) >= 0, function () { umschalten(vorrat.b, b.id); })); });
         elPP.innerHTML = '';
         ZUTATEN.forEach(function (g) {
           var box = document.createElement('div'); box.className = 'gruppe';
           box.innerHTML = '<div>' + g[1] + '</div>';
           var chips = document.createElement('div'); chips.className = 'chips';
-          g[2].forEach(function (e) { var id = e.split('|')[0]; chips.appendChild(chip(Z[id].n, '', vorrat.z.indexOf(id) >= 0, function () { umschalten(vorrat.z, id); })); });
+          g[2].forEach(function (e) { var id = e.split('|')[0]; if (!erlaubt(Z[id].d) && vorrat.z.indexOf(id) < 0) return; chips.appendChild(chip(Z[id].n, '', vorrat.z.indexOf(id) >= 0, function () { umschalten(vorrat.z, id); })); });
           box.appendChild(chips); elPP.appendChild(box);
           if (g[0] === 'obst') {
             var gb = document.createElement('div'); gb.className = 'gruppe'; gb.innerHTML = '<div>Gewürze</div>';
@@ -827,9 +904,9 @@
       }
 
       function vorschlaege() {
-        var basen = vorrat.b.length ? vorrat.b.slice() : BASEN.map(function (b) { return b.id; });
-        var hz = vorrat.z.filter(function (z) { return Z[z].g !== 'frisch'; }).slice(0, 40);
-        var fr = vorrat.z.filter(function (z) { return Z[z].g === 'frisch'; });
+        var basen = (vorrat.b.length ? vorrat.b.slice() : BASEN.map(function (b) { return b.id; })).filter(function (b) { return erlaubt(basisName(b).d); });
+        var hz = vorrat.z.filter(function (z) { return Z[z].g !== 'frisch' && erlaubt(Z[z].d); }).slice(0, 40);
+        var fr = vorrat.z.filter(function (z) { return Z[z].g === 'frisch' && erlaubt(Z[z].d); });
         elPE.innerHTML = '';
         if (!hz.length) { elPE.innerHTML = '<p class="hinweis">Tipp mindestens eine Zutat aus Käse, Fleisch &amp; Fisch, Gemüse oder Obst &amp; Nüsse an.</p>'; return; }
         // Alle Kombinationen aus 1–3 Zutaten je Grundbelag bewerten
@@ -871,7 +948,7 @@
             .sort(function (a, c) { return c[1] - a[1]; }).slice(0, 1).map(function (x) { return x[0]; });
           var bn = basisName(k.b);
           var d = document.createElement('div'); d.className = 'vorschlag ' + k.st;
-          d.innerHTML = '<div class="t">Nastrizza ' + bn.art + ': ' + k.z.map(function (z) { return Z[z].n; }).join(', ') + '</div>' +
+          d.innerHTML = '<div class="t">Nastrizza ' + bn.art + ': ' + k.z.map(function (z) { return Z[z].n; }).join(', ') + flagHtml(k.b, k.z.concat(frs)) + '</div>' +
             '<div class="z">' + bn.n + (gws.length ? ' · ' + gws.map(function (g) { return GW[g].n; }).join(', ') : '') +
             (frs.length ? ' · danach ' + Z[frs[0]].n : '') + ' · ' + NAME[k.st] + '</div>';
           var btn = chip('Übernehmen', '', false, function () {
@@ -880,12 +957,18 @@
             document.getElementById('k-ergebnis').scrollIntoView({ block: 'center' });
           });
           d.appendChild(btn);
-          var zu = chip('+ Zur Nastrizzata', '', false, function () { window.Nastrizzata.dazu({ b: k.b, z: k.z.slice(), g: gws.slice(), f: frs.slice() }); });
+          var zu = chip('+ Zur Nastrizzata', '', false, function () { var n = window.Nastrizzata.dazu({ b: k.b, z: k.z.slice(), g: gws.slice(), f: frs.slice() }); zu.textContent = '✓ Gang ' + n; zu.disabled = true; });
           zu.style.marginLeft = '0.4rem';
           d.appendChild(zu); elPE.appendChild(d);
         });
       }
       document.getElementById('p-los').addEventListener('click', vorschlaege);
+      document.getElementById('p-selbst').addEventListener('click', function () {
+        nurVorrat = true; haupt = []; gewuerz = []; frisch = [];
+        if (basis && vorrat.b.length && vorrat.b.indexOf(basis) < 0) basis = null;
+        modus('bau'); zeichne();
+        document.getElementById('k-bau').scrollIntoView({ block: 'start' });
+      });
       document.getElementById('p-leer').addEventListener('click', function () { vorrat = { b: [], z: [], g: [] }; speicher('nastrizza-vorrat', vorrat); elPE.innerHTML = ''; zeichnePlan(); });
 
       function modus(m) {
@@ -918,6 +1001,7 @@
       function teile(x) { return x ? x.split(' ') : []; }
       // Richtwerte in Gramm pro Streifen (ca. 90 g Teig, 30–35 cm)
       var MENGE_BASIS = { pomodoro: 35, besciamella: 35, creme: 30, ricotta: 30, frischkaese: 25, pesto: 15, olio: 6 };
+      function mengeBasis(b) { return MENGE_BASIS[bw(b)]; }
       var MENGE_EXTRA = { grana: 10, pecorino: 10, sardellen: 8, kapern: 8, oliven: 15, jalapeno: 10, peperoni: 12, sonnentomate: 15,
         zwiebel: 20, fruehlingszwiebel: 10, granatapfel: 10, datteln: 15, crudo: 20, mortadella: 20, lachs: 20, hack: 30,
         rucola: 8, basilikum: 2, petersilie: 2, minze: 2, dill: 2, schnittlauch: 2, kresse: 3, honig: 6, balsamico: 5 };
@@ -929,6 +1013,10 @@
       }
       var VORBEREITEN = {
         besciamella: 'Besciamella kochen und abkühlen lassen',
+        vbesc: 'Vegane Besciamella kochen und abkühlen lassen',
+        cashew: 'Cashews (vorher mind. 4 Stunden eingeweicht) mit Wasser, Zitrone, Hefeflocken, Knoblauch und Salz pürieren',
+        tofuricotta: 'Tofu-Ricotta pürieren',
+        vcreme: 'Vegane Crème fraîche mit Salz, Pfeffer, Knoblauch und Hefeflocken anrühren',
         hack: 'Hackfleisch krümelig anbraten und würzen',
         rind: 'Rindfleisch in dünne Streifen schneiden und kurz scharf anbraten',
         haehnchen: 'Hähnchen klein zupfen',
@@ -945,7 +1033,7 @@
       };
 
       var ev = speicher('nastrizzata') || {};
-      var E = { gaeste: ev.gaeste || 6, start: ev.start || '19:00', batch: ev.batch || 1, pause: ev.pause === undefined ? 10 : ev.pause,
+      var E = { opt: ev.opt || { ablauf: true, einkauf: false, zeit: false }, gaeste: ev.gaeste || 6, start: ev.start || '19:00', batch: ev.batch || 1, pause: ev.pause === undefined ? 10 : ev.pause,
         f: ev.f || 'kurz', gaenge: Array.isArray(ev.gaenge) ? ev.gaenge.filter(function (g) { return g && BT[g.b]; }) : [] };
       function sichern() { speicher('nastrizzata', E); }
       var elEL = document.getElementById('e-liste'), elES = document.getElementById('e-summe');
@@ -971,9 +1059,7 @@
         dazu: function (g) {
           g.n = standardAnzahl();
           E.gaenge.push(g); sichern(); zeichneEvent();
-          oeffne('nastrizzata');
-          var meld = document.getElementById('e-summe');
-          meld.scrollIntoView({ block: 'center' });
+          return E.gaenge.length;
         }
       };
 
@@ -1013,7 +1099,7 @@
         E.gaenge.forEach(function (g, i) {
           var d = document.createElement('div');
           d.className = 'gang ' + gesamt(g.b, g.z.concat(g.f), g.g);
-          d.innerHTML = '<span class="nr">' + (i + 1) + '</span><div class="was">' + esc(gangName(g)) + '<small>' + esc(gangZusatz(g)) + '</small></div>';
+          d.innerHTML = '<span class="nr">' + (i + 1) + '</span><div class="was">' + esc(gangName(g)) + flagHtml(g.b, g.z.concat(g.f)) + '<small>' + esc(gangZusatz(g)) + '</small></div>';
           var st = document.createElement('div'); st.className = 'steuer';
           [['↑', -1], ['↓', 1]].forEach(function (k) {
             var b = document.createElement('button'); b.type = 'button'; b.textContent = k[0]; b.title = k[1] < 0 ? 'früher' : 'später';
@@ -1033,10 +1119,14 @@
         });
         var summe = E.gaenge.reduce(function (a, g) { return a + g.n; }, 0);
         var min = E.gaeste * 2, max = E.gaeste * 3;
+        var nVegan = E.gaenge.filter(function (g) { return diaet(g.b, g.z.concat(g.f)) === 'vegan'; }).length;
+        var nVeg = E.gaenge.filter(function (g) { return diaet(g.b, g.z.concat(g.f)); }).length;
         if (!E.gaenge.length) { elES.textContent = 'Noch keine Nastrizza in der Abfolge.'; }
         else elES.textContent = 'Zusammen ' + summe + ' Streifen für ' + E.gaeste + ' Gäste. Empfohlen sind ' + min + '–' + max + ' (2–3 pro Person)' +
-          (summe < min ? ', da ist noch Luft.' : summe > max ? ', das wird ein üppiger Abend.' : ', passt.');
+          (summe < min ? ', da ist noch Luft.' : summe > max ? ', das wird ein üppiger Abend.' : ', passt.') +
+          (nVeg ? ' Davon ' + nVeg + ' vegetarische' + (nVegan ? ' (' + nVegan + ' vegan)' : '') + ' Gänge.' : '');
         document.getElementById('e-ausgabe').hidden = !E.gaenge.length;
+        document.querySelectorAll('[data-teil]').forEach(function (t) { t.hidden = !E.opt[t.dataset.teil]; });
         if (E.gaenge.length) plane(summe);
       }
 
@@ -1052,7 +1142,7 @@
         var ende = t;
         var html = '<table class="plan-tab"><tr><th>Zeit</th><th>Nastrizza</th><th style="text-align:right">Streifen</th></tr>';
         ablauf.forEach(function (a) {
-          html += '<tr><td class="zeit">' + uhr(a.von) + '–' + uhr(a.bis) + '</td><td>' + (a.i + 1) + '. ' + esc(gangName(a.g)) + '<small style="display:block;color:var(--muted)">' + esc(gangZusatz(a.g)) + '</small></td><td class="menge">' + a.g.n + '</td></tr>';
+          html += '<tr><td class="zeit">' + uhr(a.von) + '–' + uhr(a.bis) + '</td><td>' + (a.i + 1) + '. ' + esc(gangName(a.g)) + flagHtml(a.g.b, a.g.z.concat(a.g.f)) + '<small style="display:block;color:var(--muted)">' + esc(gangZusatz(a.g)) + '</small></td><td class="menge">' + a.g.n + '</td></tr>';
         });
         html += '</table><p class="hinweis">Gerechnet mit ca. 5 Minuten pro Backgang (3–5 Minuten backen plus Einschießen) und ' + E.batch + ' Streifen pro Backgang. Ende gegen ' + uhr(ende) + '.</p>';
         document.getElementById('e-ablauf').innerHTML = html;
@@ -1064,7 +1154,7 @@
           ['Hefe', kurz ? gr(mehl * 0.014) + ' frisch oder ' + gr(mehl * 0.005) + ' trocken' : gr(Math.max(1, mehl * 0.002)) + ' frisch oder ' + gr(Math.max(0.5, mehl * 0.0008)) + ' trocken']];
         var basisM = {}, zutM = {}, gewS = {}, frM = {};
         E.gaenge.forEach(function (g) {
-          basisM[g.b] = (basisM[g.b] || 0) + MENGE_BASIS[g.b] * g.n;
+          basisM[g.b] = (basisM[g.b] || 0) + mengeBasis(g.b) * g.n;
           g.z.forEach(function (z) { zutM[z] = (zutM[z] || 0) + menge(z) * g.n; });
           g.f.forEach(function (z) { frM[z] = (frM[z] || 0) + menge(z) * g.n; });
           g.g.forEach(function (x) { gewS[x] = 1; });
@@ -1089,6 +1179,7 @@
           ev.push([T - 1440, 'Am Vortag (12–24 Stunden vorher): Teig kneten, 1 Stunde anspringen lassen, dann ab in den Kühlschrank']);
           ev.push([T - 90, 'Teig aus dem Kühlschrank nehmen']);
         }
+        if (E.gaenge.some(function (g) { return g.b === 'cashew'; })) ev.push([T - 330, 'Cashews für die Cashew-Creme in Wasser einweichen (mind. 4 Stunden)']);
         ev.push([T - 75, 'Ofen mit Backstein auf höchste Stufe vorheizen (mind. 45–60 Minuten)']);
         E.gaenge.forEach(function (g) { (g.z.concat([g.b])).forEach(function (z) { if (VORBEREITEN[z]) vor[VORBEREITEN[z]] = 1; }); });
         var auf = ['Beläge vorbereiten und bereitstellen: Grundbeläge anrühren'].concat(Object.keys(vor));
@@ -1106,17 +1197,32 @@
         }).join('') + '</tbody></table>';
 
         // Text zum Kopieren
-        var L = ['NASTRIZZATA · ' + E.gaeste + ' Gäste · Start ' + uhr(T), '', 'ABLAUF'];
-        ablauf.forEach(function (a) { L.push(uhr(a.von) + '–' + uhr(a.bis) + '  ' + (a.i + 1) + '. ' + gangName(a.g) + ' (' + a.g.n + ' Streifen) – ' + gangZusatz(a.g)); });
-        L.push('', 'EINKAUF / MENGEN');
-        teigZeilen.concat(bz, zz, fz).forEach(function (z) { L.push('- ' + z[0] + ': ' + z[1]); });
-        if (gz.length) L.push('- Gewürze: ' + gz.map(function (z) { return z[0]; }).join(', '));
-        L.push('', 'EVENTPLAN');
-        ev.forEach(function (e) { L.push((e[0] <= T - 1440 ? 'Vortag' : uhr(e[0])) + '  ' + e[1]); });
+        var L = ['NASTRIZZATA · ' + E.gaeste + ' Gäste · Start ' + uhr(T)];
+        function flagTxt(g) { var d = diaet(g.b, g.z.concat(g.f)); return d ? ' [' + d + ']' : ''; }
+        if (E.opt.ablauf) {
+          L.push('', 'ABLAUF');
+          ablauf.forEach(function (a) { L.push(uhr(a.von) + '–' + uhr(a.bis) + '  ' + (a.i + 1) + '. ' + gangName(a.g) + flagTxt(a.g) + ' (' + a.g.n + ' Streifen) – ' + gangZusatz(a.g)); });
+        } else {
+          L.push('');
+          E.gaenge.forEach(function (g, i) { L.push((i + 1) + '. ' + gangName(g) + flagTxt(g) + ' (' + g.n + ' Streifen)'); });
+        }
+        if (E.opt.einkauf) {
+          L.push('', 'EINKAUFSLISTE');
+          teigZeilen.concat(bz, zz, fz).forEach(function (z) { L.push('- ' + z[0] + ': ' + z[1]); });
+          if (gz.length) L.push('- Gewürze: ' + gz.map(function (z) { return z[0]; }).join(', '));
+        }
+        if (E.opt.zeit) {
+          L.push('', 'ZEITPLAN');
+          ev.forEach(function (e) { L.push((e[0] <= T - 1440 ? 'Vortag' : uhr(e[0])) + '  ' + e[1]); });
+        }
         L.push('', 'Rezept: https://fruthzeug.de/projekte/nastrizza/');
         planText = L.join('\n');
       }
 
+      document.querySelectorAll('[data-opt]').forEach(function (c) {
+        c.checked = !!E.opt[c.dataset.opt];
+        c.addEventListener('change', function () { E.opt[c.dataset.opt] = c.checked; sichern(); zeichneEvent(); });
+      });
       document.getElementById('e-kopie').addEventListener('click', function () {
         var m = document.getElementById('e-meldung');
         if (navigator.clipboard) navigator.clipboard.writeText(planText).then(function () { m.textContent = 'Plan kopiert. Einfach in eine Nachricht einfügen.'; }, function () { m.textContent = 'Kopieren nicht möglich.'; });
@@ -1129,6 +1235,8 @@
       document.getElementById('e-leeren').addEventListener('click', function () { E.gaenge = []; sichern(); zeichneEvent(); });
       zeichneEvent();
 
+      var gespeicherteDiaet = speicher('nastrizza-diaet');
+      if (gespeicherteDiaet === 'veg' || gespeicherteDiaet === 'vegan') setzeDiaet(gespeicherteDiaet);
       zeichne(); zeichnePlan();
     })();
   </script>
