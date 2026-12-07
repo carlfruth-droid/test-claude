@@ -117,9 +117,61 @@
     footer { text-align: center; padding: 2rem 1.5rem; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--border); }
     footer a { color: var(--muted); }
 
+
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .zum-konf { margin-top: 0.4rem; }
+
+    /* Belag-Konfigurator */
+    .konf { --sehr: #7cc47f; --gut: #e0b04a; --spez: #b98be0; }
+    .konf .stufe-leg { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.9rem; color: var(--muted); margin: 0.6rem 0 1.2rem; }
+    .konf .stufe-leg span::before { content: ''; display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%; margin-right: 0.35rem; vertical-align: -1px; }
+    .konf .stufe-leg .l-sehr::before { background: var(--sehr); }
+    .konf .stufe-leg .l-gut::before { background: var(--gut); }
+    .konf .stufe-leg .l-spez::before { background: var(--spez); }
+    .konf h3 { margin-top: 1.2rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .chip {
+      font: inherit; font-size: 0.93rem; line-height: 1.3; cursor: pointer;
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px; padding: 0.38rem 0.85rem;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #1a120c; }
+    .chip.sehr { border-color: var(--sehr); color: var(--sehr); }
+    .chip.gut { border-color: var(--gut); color: var(--gut); }
+    .chip.spez { border-color: var(--spez); color: var(--spez); border-style: dashed; }
+    .chip.sehr::before, .chip.gut::before, .chip.spez::before { margin-right: 0.3rem; font-size: 0.8em; }
+    .chip.sehr::before { content: '●●●'; letter-spacing: -0.15em; }
+    .chip.gut::before { content: '●●'; letter-spacing: -0.15em; }
+    .chip.spez::before { content: '●'; }
+    .konf .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); border-style: solid; color: #1a120c; }
+    .chip.gewaehlt { opacity: 0.35; cursor: default; }
+    .chip:disabled { opacity: 0.35; cursor: not-allowed; }
+    .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.6rem; }
+    .slot {
+      font: inherit; text-align: left; cursor: pointer; color: var(--text);
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 0.55rem 0.7rem; min-height: 3.6rem;
+    }
+    .slot small { display: block; color: var(--muted); font-size: 0.8rem; }
+    .slot.aktiv { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .slot .x { float: right; color: var(--muted); }
+    .gruppe { margin-top: 0.9rem; }
+    .gruppe > div:first-child { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.35rem; }
+    .filter { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.9rem; color: var(--muted); font-size: 0.92rem; }
+    .filter input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; }
+    .ergebnis { margin-top: 1.4rem; }
+    .ergebnis .titel { font-size: 1.2rem; }
+    .ergebnis .bewertung { margin-top: 0.3rem; }
+    .ergebnis .bewertung.sehr { color: var(--sehr); }
+    .ergebnis .bewertung.gut { color: var(--gut); }
+    .ergebnis .bewertung.spez { color: var(--spez); }
+    .ergebnis p { color: var(--muted); font-size: 0.93rem; margin-top: 0.5rem; }
+    @media (max-width: 30rem) { .slots { grid-template-columns: 1fr; } .slot { min-height: 0; } }
+
     @media print {
       :root { --bg: #fff; --panel: #fff; --text: #111; --muted: #555; --border: #ccc; --accent: #9a4a1c; }
-      .topbar, .teilen, #kopiert, nav.inhalt, .fuehrung, .rechner .eingabe input { display: none; }
+      .topbar, .teilen, #kopiert, nav.inhalt, .fuehrung, .rechner .eingabe input, #konfigurator, .zum-konf { display: none; }
       section { margin-top: 1.6rem; break-inside: avoid-page; }
       figure { break-before: page; }
     }
@@ -154,6 +206,7 @@
         <a href="#kuehlschrank">Was der Kühlschrank hergibt</a>
         <a href="#nastrolla">Nastrolla</a>
         <a href="#tipps">Tipps</a>
+        <a href="#konfigurator">Belag-Konfigurator</a>
       </nav>
     </header>
 
@@ -218,7 +271,8 @@
       <ol class="schritte">
         <li>Ofen auf <b>höchste Stufe</b> vorheizen (Ober-/Unterhitze, meist 250–280 °C), den Backstein gleich mit.</li>
         <li>Basis dünn auftragen: <b>Pomodoro</b> (passierte Tomaten mit Salz und Oregano) oder für die weißen Varianten <b>Besciamella</b> bzw. eine der Alternativen unten.</li>
-        <li><b>Belegen</b>, gern auch großzügig: Weil der Boden überall gleich dick ist, weicht er nicht durch.</li>
+        <li><b>Belegen</b>, gern auch großzügig: Weil der Boden überall gleich dick ist, weicht er nicht durch.
+          <div class="zum-konf"><a class="knopf" href="#konfigurator">Belag zusammenstellen &#8595;</a></div></li>
         <li>Mit dem Schieber auf den heißen Backstein und nur <b>3–5 Minuten</b> backen, bis die Ränder goldbraun sind. Der dünne Teig ist schnell durch, also beim ersten Mal zuschauen.</li>
         <li>Frisches wie Rucola, Basilikum, Grana-Späne, Sumach oder Zitronenschale <b>erst nach dem Backen</b> drauf.</li>
         <li>Kurz abkühlen lassen und in Stücke schneiden oder brechen. Abgekühlt wird es noch knuspriger.</li>
@@ -332,11 +386,206 @@
         <li>Nastrizza schmeckt warm und kalt. Ideal als Aperitivo, zum Teilen und zum Mitnehmen.</li>
       </ul>
     </section>
+
+    <section id="konfigurator" class="konf">
+      <h2><span class="nr">8</span>Belag-Konfigurator</h2>
+      <p>
+        Grundbelag wählen, dann bis zu drei Zutaten. Nach jeder Wahl färben sich die übrigen Zutaten neu ein,
+        je nachdem, wie gut sie zum Grundbelag und zu dem passen, was schon drauf ist.
+      </p>
+      <div class="stufe-leg" aria-hidden="true">
+        <span class="l-sehr">sehr gut geeignet</span>
+        <span class="l-gut">passt gut</span>
+        <span class="l-spez">speziell</span>
+      </div>
+
+      <h3>1. Grundbelag</h3>
+      <div class="chips" id="k-basis" role="group" aria-label="Grundbelag"></div>
+
+      <h3>2. Drei Zutaten</h3>
+      <div class="slots" id="k-slots"></div>
+      <label class="filter"><input type="checkbox" id="k-filter"> nur sehr gut geeignete zeigen</label>
+      <div id="k-pool" aria-live="polite"></div>
+
+      <div class="karte ergebnis" id="k-ergebnis" hidden></div>
+      <p class="hinweis"><a href="#belegen">&#8593; zurück zu Belegen &amp; Backen</a></p>
+    </section>
   </main>
 
   <footer>
     <p>&copy; 2026 Carl &middot; Privat &amp; nicht-kommerziell &middot; Nachbacken ausdrücklich erwünscht</p>
   </footer>
+
+  <script>
+    (function () {
+      // Grundbeläge
+      var BASEN = [
+        { id: 'pomodoro', n: 'Pomodoro' },
+        { id: 'besciamella', n: 'Besciamella' },
+        { id: 'creme', n: 'Crème fraîche' },
+        { id: 'ricotta', n: 'Ricotta' },
+        { id: 'pesto', n: 'Pesto' },
+        { id: 'olio', n: 'Olivenöl & Knoblauch' }
+      ];
+      // Zutaten: Gruppe, Name, ob sie erst nach dem Backen drauf gehört
+      var Z = {
+        mozzarella: ['kaese', 'Mozzarella'], caprino: ['kaese', 'Ziegenkäse'], gorgonzola: ['kaese', 'Gorgonzola'],
+        feta: ['kaese', 'Feta'], grana: ['kaese', 'Grana / Parmesan', 1],
+        salame: ['fleisch', 'Salami'], piccante: ['fleisch', 'Scharfe Salami'], cotto: ['fleisch', 'Kochschinken'],
+        speck: ['fleisch', 'Speck / Räucherschinken'], salsiccia: ['fleisch', 'Salsiccia'],
+        tonno: ['fleisch', 'Thunfisch'], sardellen: ['fleisch', 'Sardellen'],
+        pomodorini: ['gemuese', 'Kirschtomaten'], champignons: ['gemuese', 'Champignons'], zucchine: ['gemuese', 'Zucchini'],
+        zwiebel: ['gemuese', 'Rote Zwiebel'], finocchio: ['gemuese', 'Fenchel'], oliven: ['gemuese', 'Oliven'],
+        kapern: ['gemuese', 'Kapern'], paprika: ['gemuese', 'Paprika'], spinat: ['gemuese', 'Spinat'],
+        kartoffel: ['gemuese', 'Kartoffelscheiben'], aubergine: ['gemuese', 'Aubergine'],
+        apfel: ['gemuese', 'Apfel'], birne: ['gemuese', 'Birne'], walnuss: ['gemuese', 'Walnüsse'],
+        rucola: ['wuerze', 'Rucola', 1], basilikum: ['wuerze', 'Basilikum', 1], peperoncino: ['wuerze', 'Peperoncino'],
+        zitrone: ['wuerze', 'Zitronenschale', 1], rosmarin: ['wuerze', 'Rosmarin'], fenchelsamen: ['wuerze', 'Fenchelsamen'],
+        honig: ['wuerze', 'Honig', 1], sumach: ['wuerze', 'Sumach', 1]
+      };
+      var GRUPPEN = [['kaese', 'Käse'], ['fleisch', 'Fleisch & Fisch'], ['gemuese', 'Gemüse, Obst & Nüsse'], ['wuerze', 'Würze & Frisches']];
+      // Eignung zum Grundbelag: 2 = sehr gut, 0 = speziell, sonst 1
+      var BASIS = {
+        pomodoro: { s: 'mozzarella feta grana salame piccante cotto tonno sardellen salsiccia pomodorini champignons zwiebel oliven kapern paprika aubergine rucola basilikum peperoncino fenchelsamen', n: 'kartoffel apfel birne walnuss honig zitrone' },
+        besciamella: { s: 'caprino gorgonzola grana cotto speck salsiccia champignons zucchine zwiebel finocchio spinat kartoffel apfel birne walnuss rucola zitrone rosmarin', n: 'sardellen kapern' },
+        creme: { s: 'caprino gorgonzola cotto speck champignons zucchine zwiebel finocchio spinat kartoffel apfel birne walnuss honig rucola zitrone rosmarin', n: 'sardellen' },
+        ricotta: { s: 'mozzarella grana cotto salsiccia piccante pomodorini champignons zucchine spinat aubergine birne walnuss honig rucola basilikum peperoncino zitrone', n: '' },
+        pesto: { s: 'mozzarella caprino feta grana pomodorini zucchine oliven paprika kartoffel aubergine walnuss rucola basilikum zitrone', n: 'apfel birne honig fenchelsamen' },
+        olio: { s: 'mozzarella feta grana piccante sardellen salsiccia pomodorini champignons zucchine zwiebel oliven kapern paprika kartoffel aubergine rucola peperoncino zitrone rosmarin', n: 'apfel birne' }
+      };
+      // Bewährte Paare (+) und Kombinationen, die eher speziell sind (−)
+      var GUT = 'mozzarella-pomodorini mozzarella-basilikum mozzarella-salame mozzarella-champignons mozzarella-cotto mozzarella-oliven mozzarella-paprika mozzarella-aubergine mozzarella-sardellen mozzarella-salsiccia mozzarella-spinat mozzarella-piccante mozzarella-rucola ' +
+        'salame-fenchelsamen salame-peperoncino salame-zwiebel salame-oliven salame-paprika piccante-zwiebel piccante-peperoncino piccante-paprika piccante-honig ' +
+        'cotto-champignons cotto-spinat speck-zwiebel speck-kartoffel speck-grana speck-rucola speck-champignons speck-apfel speck-birne speck-gorgonzola ' +
+        'tonno-zwiebel tonno-oliven tonno-kapern tonno-peperoncino tonno-pomodorini tonno-sumach sardellen-kapern sardellen-oliven sardellen-pomodorini sardellen-peperoncino ' +
+        'champignons-zwiebel champignons-rosmarin champignons-spinat champignons-grana zucchine-caprino zucchine-zitrone zucchine-grana zucchine-feta zucchine-peperoncino ' +
+        'finocchio-apfel finocchio-walnuss finocchio-zitrone finocchio-salsiccia finocchio-grana apfel-walnuss apfel-gorgonzola apfel-caprino birne-gorgonzola birne-walnuss birne-honig ' +
+        'caprino-honig caprino-zwiebel caprino-rucola caprino-walnuss caprino-sumach gorgonzola-walnuss gorgonzola-honig gorgonzola-spinat ' +
+        'feta-oliven feta-zwiebel feta-spinat feta-pomodorini feta-peperoncino feta-sumach kartoffel-rosmarin kartoffel-zwiebel kartoffel-grana ' +
+        'aubergine-grana aubergine-pomodorini aubergine-feta grana-rucola grana-pomodorini pomodorini-basilikum pomodorini-oliven pomodorini-rucola ' +
+        'salsiccia-champignons salsiccia-kartoffel salsiccia-peperoncino salsiccia-rosmarin salsiccia-fenchelsamen zwiebel-oliven zwiebel-sumach honig-walnuss honig-peperoncino oliven-rosmarin kapern-zitrone';
+      var SPEZ = 'tonno-honig tonno-apfel tonno-birne tonno-gorgonzola tonno-caprino tonno-salame tonno-piccante tonno-cotto tonno-speck tonno-salsiccia tonno-walnuss ' +
+        'sardellen-honig sardellen-apfel sardellen-birne sardellen-gorgonzola sardellen-salame sardellen-piccante sardellen-cotto sardellen-speck sardellen-salsiccia sardellen-walnuss ' +
+        'honig-salame honig-kapern apfel-oliven birne-oliven apfel-kapern birne-kapern apfel-pomodorini birne-pomodorini gorgonzola-feta gorgonzola-caprino tonno-sardellen';
+      var PAAR = {};
+      GUT.split(' ').forEach(function (p) { var a = p.split('-'); PAAR[a[0] + '|' + a[1]] = PAAR[a[1] + '|' + a[0]] = 2; });
+      SPEZ.split(' ').forEach(function (p) { var a = p.split('-'); PAAR[a[0] + '|' + a[1]] = PAAR[a[1] + '|' + a[0]] = 0; });
+      function paar(a, b) { var v = PAAR[a + '|' + b]; return v === undefined ? 1 : v; }
+      function basisWert(b, z) {
+        var d = BASIS[b];
+        if ((' ' + d.s + ' ').indexOf(' ' + z + ' ') >= 0) return 2;
+        if ((' ' + d.n + ' ').indexOf(' ' + z + ' ') >= 0) return 0;
+        return 1;
+      }
+      // Empfehlungsstufe einer Zutat z zum Grundbelag und den schon gewählten Zutaten
+      function stufe(z, gew) {
+        var w = [basisWert(basis, z)];
+        gew.forEach(function (x) { w.push(paar(x, z)); });
+        if (w.indexOf(0) >= 0) return 'spez';
+        var mittel = w.reduce(function (a, b) { return a + b; }, 0) / w.length;
+        var guteKoppl = gew.some(function (x) { return paar(x, z) === 2; });
+        if (mittel >= 1.6 || (guteKoppl && mittel >= 1.5)) return 'sehr';
+        return 'gut';
+      }
+      var NAME = { sehr: 'sehr gut geeignet', gut: 'passt gut', spez: 'speziell' };
+
+      var basis = null, wahl = [null, null, null], aktiv = 0, nurSehr = false;
+      var elBasis = document.getElementById('k-basis'), elSlots = document.getElementById('k-slots'),
+          elPool = document.getElementById('k-pool'), elErg = document.getElementById('k-ergebnis');
+
+      function andere(i) { return wahl.filter(function (x, k) { return x && k !== i; }); }
+
+      function zeichne() {
+        elBasis.innerHTML = '';
+        BASEN.forEach(function (b) {
+          var c = document.createElement('button');
+          c.type = 'button'; c.className = 'chip'; c.textContent = b.n;
+          c.setAttribute('aria-pressed', basis === b.id ? 'true' : 'false');
+          c.onclick = function () { basis = b.id; zeichne(); };
+          elBasis.appendChild(c);
+        });
+
+        elSlots.innerHTML = '';
+        wahl.forEach(function (z, i) {
+          var s = document.createElement('button');
+          s.type = 'button'; s.className = 'slot' + (i === aktiv ? ' aktiv' : '');
+          s.innerHTML = '<small>Zutat ' + (i + 1) + '</small>' + (z ? Z[z][1] + '<span class="x" aria-label="entfernen">&times;</span>' : '<span style="color:var(--muted)">' + (i === aktiv ? 'jetzt wählen' : 'antippen') + '</span>');
+          s.onclick = function (e) {
+            if (z && e.target.classList.contains('x')) { wahl[i] = null; aktiv = i; }
+            else aktiv = i;
+            zeichne();
+          };
+          elSlots.appendChild(s);
+        });
+
+        elPool.innerHTML = '';
+        var gew = andere(aktiv);
+        GRUPPEN.forEach(function (g) {
+          var box = document.createElement('div'); box.className = 'gruppe';
+          box.innerHTML = '<div>' + g[1] + '</div>';
+          var chips = document.createElement('div'); chips.className = 'chips';
+          var reihe = Object.keys(Z).filter(function (k) { return Z[k][0] === g[0]; }).map(function (k) {
+            return { k: k, st: basis ? stufe(k, gew) : null };
+          });
+          var ord = { sehr: 0, gut: 1, spez: 2 };
+          if (basis) reihe.sort(function (a, b) { return ord[a.st] - ord[b.st]; });
+          var sichtbar = 0;
+          reihe.forEach(function (r) {
+            if (nurSehr && basis && r.st !== 'sehr' && wahl[aktiv] !== r.k) return;
+            var c = document.createElement('button');
+            c.type = 'button'; c.textContent = Z[r.k][1];
+            var belegt = wahl.indexOf(r.k) >= 0 && wahl[aktiv] !== r.k;
+            c.className = 'chip' + (r.st ? ' ' + r.st : '') + (belegt ? ' gewaehlt' : '');
+            c.setAttribute('aria-pressed', wahl[aktiv] === r.k ? 'true' : 'false');
+            if (r.st) c.title = NAME[r.st];
+            if (!basis) { c.disabled = true; c.title = 'Erst den Grundbelag wählen'; }
+            else if (belegt) c.disabled = true;
+            c.onclick = function () {
+              wahl[aktiv] = r.k;
+              var frei = wahl.indexOf(null);
+              aktiv = frei >= 0 ? frei : aktiv;
+              zeichne();
+            };
+            chips.appendChild(c); sichtbar++;
+          });
+          box.appendChild(chips);
+          if (sichtbar) elPool.appendChild(box);
+        });
+        if (!basis) {
+          var h = document.createElement('p'); h.className = 'hinweis'; h.textContent = 'Erst den Grundbelag wählen, dann färben sich die Zutaten ein.';
+          elPool.insertBefore(h, elPool.firstChild);
+        }
+        ergebnis();
+      }
+
+      function ergebnis() {
+        var gew = wahl.filter(Boolean);
+        if (!basis || !gew.length) { elErg.hidden = true; return; }
+        elErg.hidden = false;
+        // Gesamtbewertung: schwächste Stufe jeder Zutat gegenüber Grundbelag und den übrigen
+        var ord = { sehr: 0, gut: 1, spez: 2 }, schlecht = 'sehr';
+        gew.forEach(function (z) {
+          var st = stufe(z, gew.filter(function (x) { return x !== z; }));
+          if (ord[st] > ord[schlecht]) schlecht = st;
+        });
+        var bn = BASEN.filter(function (b) { return b.id === basis; })[0].n;
+        var namen = gew.map(function (z) { return Z[z][1]; });
+        var nachher = gew.filter(function (z) { return Z[z][2]; }).map(function (z) { return Z[z][1]; });
+        var txt = {
+          sehr: 'Stimmige Kombination, die passt richtig gut zusammen.',
+          gut: 'Passt gut. Probier es aus.',
+          spez: 'Eine spezielle Mischung. Kann überraschend gut sein, ist aber nicht jedermanns Sache.'
+        };
+        elErg.innerHTML = '<div class="titel">Deine Nastrizza: ' + bn + ', ' + namen.join(', ') + '</div>' +
+          '<div class="bewertung ' + schlecht + '">' + NAME[schlecht].charAt(0).toUpperCase() + NAME[schlecht].slice(1) + '. ' + txt[schlecht] + '</div>' +
+          (nachher.length ? '<p>Tipp: ' + nachher.join(', ') + ' erst nach dem Backen drauf.</p>' : '') +
+          '<p>Und dann: mit dem Schieber auf den heißen Backstein, 3–5 Minuten, fertig.</p>';
+      }
+
+      document.getElementById('k-filter').addEventListener('change', function (e) { nurSehr = e.target.checked; zeichne(); });
+      zeichne();
+    })();
+  </script>
 
   <script>
     (function () {
