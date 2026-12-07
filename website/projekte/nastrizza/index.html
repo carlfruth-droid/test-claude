@@ -216,6 +216,16 @@
     .optionen { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 1rem; color: var(--muted); font-size: 0.95rem; }
     .optionen label { display: flex; align-items: center; gap: 0.35rem; color: var(--text); cursor: pointer; }
     .optionen input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; }
+    .uebersicht { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 1rem; }
+    .uebersicht > div { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 0.6rem 0.7rem; text-align: center; }
+    .uebersicht b { display: block; font-weight: normal; font-size: 1.7rem; line-height: 1.1; color: var(--accent); }
+    .uebersicht span { color: var(--muted); font-size: 0.82rem; line-height: 1.3; display: block; margin-top: 0.2rem; }
+    .uebersicht .ok b { color: var(--sehr); } .uebersicht .wenig b { color: var(--gut); }
+    .zahlwahl { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .zahlwahl button { padding: 0.1rem 0.65rem; font-size: 1rem; }
+    .zahlwahl output { min-width: 1.6rem; text-align: center; font-size: 1.1rem; color: var(--text); }
+    .gang .anz a { color: var(--muted); font-size: 0.82rem; }
+    .gang .anz .auto { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0 0.45rem; }
     .aktionen { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
 
     @media print {
@@ -261,7 +271,6 @@
         <a href="#konfigurator">Belag-Konfigurator</a>
         <a href="#nastrizzata">Nastrizzata planen</a>
       </nav>
-      <div class="alle-auf"><button type="button" id="alle-btn">Alle aufklappen</button></div>
     </header>
 
     <section id="teig">
@@ -516,7 +525,7 @@
         <div class="eformular">
           <label>Gäste<input type="number" id="e-gaeste" min="1" max="60" value="6"></label>
           <label>Erste Nastrizza um<input type="time" id="e-start" value="19:00"></label>
-          <label>Streifen pro Backgang<select id="e-batch"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+          <label>Nastrizze gleichzeitig auf dem Stein<select id="e-batch"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
           <label>Pause zwischen den Gängen<select id="e-pause"><option value="0">keine</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label>
         </div>
         <div class="fuehrung" role="group" aria-label="Teigführung" style="margin-top:0.8rem">
@@ -531,6 +540,7 @@
         <select id="e-idee" aria-label="Idee hinzufügen"><option value="">+ eine der 13 Ideen hinzufügen …</option></select>
         <a class="knopf" href="#konfigurator" id="e-zum-konf">+ im Konfigurator zusammenstellen</a>
       </div>
+      <div class="uebersicht" id="e-uebersicht" aria-live="polite"></div>
       <div id="e-liste" class="gaenge"></div>
       <p class="hinweis" id="e-summe"></p>
 
@@ -1048,7 +1058,17 @@
         if (g.f.length) t.push('danach ' + g.f.map(function (x) { return Z[x].n; }).join(', '));
         return t.join(' · ');
       }
-      function standardAnzahl() { return Math.max(1, Math.ceil(E.gaeste / 2)); }
+      function standardAnzahl() { return 1; }
+      // Ziel: ca. 2,5 Nastrizze pro Person; nicht von Hand gesetzte Gänge teilen sich den Rest gleichmäßig
+      function verteile() {
+        var ziel = Math.round(E.gaeste * 2.5);
+        var auto = E.gaenge.filter(function (g) { return !g.m; });
+        if (!auto.length) return;
+        var fest = E.gaenge.reduce(function (a, g) { return a + (g.m ? g.n : 0); }, 0);
+        var rest = Math.max(auto.length, ziel - fest);
+        var je = Math.floor(rest / auto.length), extra = rest - je * auto.length;
+        auto.forEach(function (g, i) { g.n = je + (i < extra ? 1 : 0); });
+      }
 
       function oeffne(id) {
         var d = document.querySelector('#' + id + ' > details');
@@ -1095,6 +1115,7 @@
 
       var planText = '';
       function zeichneEvent() {
+        verteile();
         elEL.innerHTML = '';
         E.gaenge.forEach(function (g, i) {
           var d = document.createElement('div');
@@ -1110,20 +1131,36 @@
           var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'entfernen';
           x.onclick = function () { E.gaenge.splice(i, 1); sichern(); zeichneEvent(); };
           st.appendChild(x); d.appendChild(st);
-          var anz = document.createElement('label'); anz.className = 'anz';
-          anz.innerHTML = 'Streifen:';
-          var inp = document.createElement('input'); inp.type = 'number'; inp.min = 1; inp.max = 99; inp.value = g.n;
-          inp.onchange = function () { g.n = Math.max(1, Math.min(99, +inp.value || 1)); sichern(); zeichneEvent(); };
-          anz.appendChild(inp); d.appendChild(anz);
+          var anz = document.createElement('div'); anz.className = 'anz';
+          anz.appendChild(document.createTextNode('Nastrizze von dieser Sorte:'));
+          var zw = document.createElement('span'); zw.className = 'zahlwahl';
+          function setze(n) { g.n = Math.max(1, Math.min(99, n)); g.m = true; sichern(); zeichneEvent(); }
+          var minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.disabled = g.n <= 1; minus.onclick = function () { setze(g.n - 1); };
+          var out = document.createElement('output'); out.textContent = g.n;
+          var plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+'; plus.onclick = function () { setze(g.n + 1); };
+          zw.appendChild(minus); zw.appendChild(out); zw.appendChild(plus); anz.appendChild(zw);
+          if (g.m) {
+            var a = document.createElement('a'); a.href = '#'; a.textContent = 'automatisch verteilen';
+            a.onclick = function (e) { e.preventDefault(); g.m = false; sichern(); zeichneEvent(); };
+            anz.appendChild(a);
+          } else {
+            var t = document.createElement('span'); t.className = 'auto'; t.textContent = 'auto'; t.title = 'Automatisch verteilt: ca. 2,5 Nastrizze pro Gast über alle Gänge'; anz.appendChild(t);
+          }
+          d.appendChild(anz);
           elEL.appendChild(d);
         });
         var summe = E.gaenge.reduce(function (a, g) { return a + g.n; }, 0);
         var min = E.gaeste * 2, max = E.gaeste * 3;
         var nVegan = E.gaenge.filter(function (g) { return diaet(g.b, g.z.concat(g.f)) === 'vegan'; }).length;
         var nVeg = E.gaenge.filter(function (g) { return diaet(g.b, g.z.concat(g.f)); }).length;
+        var pMin = Math.floor(summe / 3), pMax = Math.floor(summe / 2);
+        var lage = summe < min ? 'wenig' : 'ok';
+        document.getElementById('e-uebersicht').innerHTML = E.gaenge.length ?
+          '<div><b>' + summe + '</b><span>Nastrizze geplant<br>in ' + E.gaenge.length + (E.gaenge.length === 1 ? ' Gang' : ' Gängen') + '</span></div>' +
+          '<div class="' + lage + '"><b>' + (pMin === pMax ? pMax : Math.max(1, pMin) + '–' + pMax) + '</b><span>Personen werden<br>davon satt</span></div>' +
+          '<div><b>' + E.gaeste + '</b><span>Gäste eingeplant<br>' + (summe < min ? 'noch ' + (min - summe) + ' zu wenig' : summe > max ? 'sehr üppig' : 'passt') + '</span></div>' : '';
         if (!E.gaenge.length) { elES.textContent = 'Noch keine Nastrizza in der Abfolge.'; }
-        else elES.textContent = 'Zusammen ' + summe + ' Streifen für ' + E.gaeste + ' Gäste. Empfohlen sind ' + min + '–' + max + ' (2–3 pro Person)' +
-          (summe < min ? ', da ist noch Luft.' : summe > max ? ', das wird ein üppiger Abend.' : ', passt.') +
+        else elES.textContent = 'Eine Nastrizza ist ein Streifen mit ca. 90 g Teig. Pro Person rechnet man 2–3, verteilt über alle Gänge. Mit „auto“ verteilt die Seite ' + Math.round(E.gaeste * 2.5) + ' Nastrizze (2,5 pro Gast) gleichmäßig; mit + und − legst du einen Gang fest.' +
           (nVeg ? ' Davon ' + nVeg + ' vegetarische' + (nVegan ? ' (' + nVegan + ' vegan)' : '') + ' Gänge.' : '');
         document.getElementById('e-ausgabe').hidden = !E.gaenge.length;
         document.querySelectorAll('[data-teil]').forEach(function (t) { t.hidden = !E.opt[t.dataset.teil]; });
@@ -1140,11 +1177,11 @@
           t += dauer + (i < E.gaenge.length - 1 ? +E.pause : 0);
         });
         var ende = t;
-        var html = '<table class="plan-tab"><tr><th>Zeit</th><th>Nastrizza</th><th style="text-align:right">Streifen</th></tr>';
+        var html = '<table class="plan-tab"><tr><th>Zeit</th><th>Nastrizza</th><th style="text-align:right">Anzahl</th></tr>';
         ablauf.forEach(function (a) {
           html += '<tr><td class="zeit">' + uhr(a.von) + '–' + uhr(a.bis) + '</td><td>' + (a.i + 1) + '. ' + esc(gangName(a.g)) + flagHtml(a.g.b, a.g.z.concat(a.g.f)) + '<small style="display:block;color:var(--muted)">' + esc(gangZusatz(a.g)) + '</small></td><td class="menge">' + a.g.n + '</td></tr>';
         });
-        html += '</table><p class="hinweis">Gerechnet mit ca. 5 Minuten pro Backgang (3–5 Minuten backen plus Einschießen) und ' + E.batch + ' Streifen pro Backgang. Ende gegen ' + uhr(ende) + '.</p>';
+        html += '</table><p class="hinweis">Gerechnet mit ca. 5 Minuten pro Backgang (3–5 Minuten backen plus Einschießen) und ' + E.batch + ' Nastrizze gleichzeitig auf dem Stein. Ende gegen ' + uhr(ende) + '.</p>';
         document.getElementById('e-ablauf').innerHTML = html;
 
         // Mengen
@@ -1201,10 +1238,10 @@
         function flagTxt(g) { var d = diaet(g.b, g.z.concat(g.f)); return d ? ' [' + d + ']' : ''; }
         if (E.opt.ablauf) {
           L.push('', 'ABLAUF');
-          ablauf.forEach(function (a) { L.push(uhr(a.von) + '–' + uhr(a.bis) + '  ' + (a.i + 1) + '. ' + gangName(a.g) + flagTxt(a.g) + ' (' + a.g.n + ' Streifen) – ' + gangZusatz(a.g)); });
+          ablauf.forEach(function (a) { L.push(uhr(a.von) + '–' + uhr(a.bis) + '  ' + (a.i + 1) + '. ' + gangName(a.g) + flagTxt(a.g) + ' (' + a.g.n + '×) – ' + gangZusatz(a.g)); });
         } else {
           L.push('');
-          E.gaenge.forEach(function (g, i) { L.push((i + 1) + '. ' + gangName(g) + flagTxt(g) + ' (' + g.n + ' Streifen)'); });
+          E.gaenge.forEach(function (g, i) { L.push((i + 1) + '. ' + gangName(g) + flagTxt(g) + ' (' + g.n + '×)'); });
         }
         if (E.opt.einkauf) {
           L.push('', 'EINKAUFSLISTE');
@@ -1289,7 +1326,7 @@
       document.getElementById('drucken-btn').addEventListener('click', function () { window.print(); });
 
       // Akkordeons: Sprungziele aufklappen, beim Drucken alles zeigen
-      var alleDetails = Array.prototype.slice.call(document.querySelectorAll('main details'));
+      var alleDetails = Array.prototype.slice.call(document.querySelectorAll('main > section > details'));
       function zielAuf(hash) {
         if (!hash || hash.length < 2) return;
         var el = document.getElementById(hash.slice(1));
@@ -1303,15 +1340,21 @@
       window.addEventListener('hashchange', function () { zielAuf(location.hash); });
       zielAuf(location.hash);
       if (location.hash) { var ziel = document.getElementById(location.hash.slice(1)); if (ziel) setTimeout(function () { ziel.scrollIntoView(); }, 50); }
-      var alleBtn = document.getElementById('alle-btn');
-      alleBtn.addEventListener('click', function () {
-        var auf = alleDetails.some(function (d) { return !d.open; });
-        alleDetails.forEach(function (d) { d.open = auf; });
-        alleBtn.textContent = auf ? 'Alle zuklappen' : 'Alle aufklappen';
+      // immer nur ein Abschnitt offen; der geöffnete rückt nach oben ins Bild
+      var druckt = false;
+      alleDetails.forEach(function (d) {
+        d.addEventListener('toggle', function () {
+          if (!d.open || druckt) return;
+          alleDetails.forEach(function (o) { if (o !== d && o.open) o.open = false; });
+          requestAnimationFrame(function () {
+            var top = d.getBoundingClientRect().top;
+            if (top < 0 || top > window.innerHeight * 0.6) d.parentNode.scrollIntoView({ block: 'start' });
+          });
+        });
       });
       var vorDruck = [];
-      window.addEventListener('beforeprint', function () { vorDruck = alleDetails.map(function (d) { return d.open; }); alleDetails.forEach(function (d) { d.open = true; }); });
-      window.addEventListener('afterprint', function () { alleDetails.forEach(function (d, i) { d.open = vorDruck[i]; }); });
+      window.addEventListener('beforeprint', function () { druckt = true; vorDruck = alleDetails.map(function (d) { return d.open; }); alleDetails.forEach(function (d) { d.open = true; }); });
+      window.addEventListener('afterprint', function () { alleDetails.forEach(function (d, i) { d.open = vorDruck[i]; }); setTimeout(function () { druckt = false; }, 100); });
     })();
   </script>
 </body>
