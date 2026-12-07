@@ -69,6 +69,16 @@
     h3 { font-weight: normal; font-size: 1.15rem; margin: 1.4rem 0 0.4rem; color: var(--accent); }
     p + p { margin-top: 0.8rem; }
 
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary h2 { display: flex; align-items: baseline; margin-bottom: 0; }
+    details > summary h2::after { content: '+'; margin-left: auto; color: var(--accent); font-size: 1.4rem; line-height: 1; transition: transform .2s; }
+    details[open] > summary h2::after { transform: rotate(45deg); }
+    details[open] > summary h2 { margin-bottom: 1rem; }
+    details > summary:hover h2 { color: var(--accent); }
+    details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+    section { margin-top: 1.4rem; }
+    .alle-auf { text-align: center; margin-top: 1.2rem; }
     .karte { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.3rem; }
 
     /* Teigrechner */
@@ -173,11 +183,33 @@
     .vorschlag.spez { border-left-color: var(--spez); }
     .vorschlag .t { font-size: 1.08rem; }
     .vorschlag .z { color: var(--muted); font-size: 0.92rem; margin: 0.2rem 0 0.6rem; }
+    .eformular { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.8rem; }
+    .eformular label { color: var(--muted); font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.25rem; }
+    .eformular input, .eformular select, #e-idee, .gang input {
+      font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.55rem; }
+    #e-idee { max-width: 100%; }
+    .gaenge { display: grid; gap: 0.5rem; margin-top: 0.8rem; }
+    .gang { display: grid; grid-template-columns: auto 1fr auto; gap: 0.3rem 0.7rem; align-items: center;
+      background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--gut); border-radius: 12px; padding: 0.6rem 0.8rem; }
+    .gang.sehr { border-left-color: var(--sehr); } .gang.spez { border-left-color: var(--spez); }
+    .gang .nr { color: var(--accent); font-size: 1.1rem; }
+    .gang .was { line-height: 1.35; } .gang .was small { display: block; color: var(--muted); font-size: 0.85rem; }
+    .gang .steuer { display: flex; gap: 0.3rem; align-items: center; }
+    .gang .steuer button { padding: 0.2rem 0.55rem; font-size: 0.9rem; }
+    .gang input { width: 3.6rem; text-align: center; padding: 0.25rem; }
+    .gang .anz { grid-column: 2 / 4; display: flex; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.88rem; }
+    .plan-tab td { font-size: 0.93rem; }
+    .plan-tab td.zeit { white-space: nowrap; color: var(--accent); padding-right: 0.8rem; font-variant-numeric: tabular-nums; }
+    .plan-tab th { text-align: left; font-weight: normal; color: var(--muted); font-size: 0.85rem; padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
+    .mengen-gr { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 0.9rem; }
     .aktionen { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
 
     @media print {
       :root { --bg: #fff; --panel: #fff; --text: #111; --muted: #555; --border: #ccc; --accent: #9a4a1c; }
-      .topbar, .teilen, #kopiert, nav.inhalt, .fuehrung, .rechner .eingabe input, #konfigurator, .zum-konf { display: none; }
+      .topbar, .teilen, #kopiert, nav.inhalt, .fuehrung, .rechner .eingabe input, #konfigurator, .zum-konf, .alle-auf, #nastrizzata { display: none; }
+      body.nur-plan main > header, body.nur-plan main > section:not(#nastrizzata) { display: none; }
+      body.nur-plan #nastrizzata { display: block; }
+      body.nur-plan #nastrizzata .karte.rechner, body.nur-plan #nastrizzata .aktionen, body.nur-plan .gang .steuer, body.nur-plan #e-summe, body.nur-plan #nastrizzata > details > p, body.nur-plan #nastrizzata .hinweis { display: none; }
       section { margin-top: 1.6rem; break-inside: avoid-page; }
       figure { break-before: page; }
     }
@@ -213,11 +245,14 @@
         <a href="#nastrolla">Nastrolla</a>
         <a href="#tipps">Tipps</a>
         <a href="#konfigurator">Belag-Konfigurator</a>
+        <a href="#nastrizzata">Nastrizzata planen</a>
       </nav>
+      <div class="alle-auf"><button type="button" id="alle-btn">Alle aufklappen</button></div>
     </header>
 
     <section id="teig">
-      <h2><span class="nr">1</span>Der Teig: 60 % Hydration</h2>
+      <details>
+      <summary><h2><span class="nr">1</span>Der Teig: 60 % Hydration</h2></summary>
       <p>
         Ein ganz normaler Pizzateig: Auf 100 g Mehl kommen 60 g Wasser. Mit dieser eher festen
         Hydration lässt sich der Teig problemlos durch die Nudelmaschine drehen, ohne zu kleben.
@@ -250,10 +285,12 @@
         <li>Etwa <b>8–10 Minuten kneten</b> (Maschine oder Hand), bis der Teig glatt und geschmeidig ist.</li>
         <li id="schritt-gare"></li>
       </ol>
+      </details>
     </section>
 
     <section id="ausrollen">
-      <h2><span class="nr">2</span>Ausrollen mit der Nudelmaschine</h2>
+      <details>
+      <summary><h2><span class="nr">2</span>Ausrollen mit der Nudelmaschine</h2></summary>
       <p>
         Das ist der eigentliche Trick: Statt mit dem Nudelholz kommt der Teig durch eine
         Nudelmaschine, zum Beispiel eine Marcato Atlas. So wird er überall gleich dick, etwa 1,8 mm.
@@ -270,10 +307,12 @@
       <h3>Auch super für Calzone</h3>
       <p>Für Calzone die Bahn einfach doppelt so lang lassen, also etwa <b>70 cm</b>. Eine Hälfte belegen, die andere darüberklappen und die Ränder andrücken.</p>
       <p class="hinweis">Keine Nudelmaschine? Dann mit dem Nudelholz so dünn wie möglich ausrollen. Es dauert länger, funktioniert aber auch.</p>
+      </details>
     </section>
 
     <section id="belegen">
-      <h2><span class="nr">3</span>Belegen &amp; Backen</h2>
+      <details>
+      <summary><h2><span class="nr">3</span>Belegen &amp; Backen</h2></summary>
       <ol class="schritte">
         <li>Ofen auf <b>höchste Stufe</b> vorheizen (Ober-/Unterhitze, meist 250–280 °C), den Backstein gleich mit.</li>
         <li>Basis dünn auftragen: <b>Pomodoro</b> (passierte Tomaten mit Salz und Oregano) oder für die weißen Varianten <b>Besciamella</b> bzw. eine der Alternativen unten.</li>
@@ -310,10 +349,12 @@
         <li><b style="font-weight:normal">Tofu-Ricotta</b>: Seidentofu (oder zerbröselten Naturtofu) mit Olivenöl, Zitronensaft, Hefeflocken und Salz pürieren.</li>
         <li><b style="font-weight:normal">Pesto</b>: viele Pestos sind ohnehin vegan (ohne Parmesan), einfach dünn aufstreichen.</li>
       </ul>
+      </details>
     </section>
 
     <section id="ideen">
-      <h2><span class="nr">4</span>13 Ideen zum Belegen</h2>
+      <details>
+      <summary><h2><span class="nr">4</span>13 Ideen zum Belegen</h2></summary>
       <p>Das sind nur Anregungen, keine Vorschriften.</p>
       <figure style="margin-top:1.2rem">
         <a href="varianten.jpg" target="_blank" rel="noopener"><img src="varianten.jpg" width="1122" height="1402" loading="lazy" alt="Übersicht: 13 Nastrizza-Varianten als lange Pizzastreifen, von Margherita bis Prosciutto affumicato"></a>
@@ -335,10 +376,12 @@
         <div class="variante"><b><span class="n">12</span>Zucchine, limone e pepe</b><span>Besciamella, Zucchini, Zitronenschale, Olivenöl, Pfeffer</span></div>
         <div class="variante"><b><span class="n">13</span>Prosciutto affumicato</b><span>Besciamella, geräucherter Schinken, Grana-Späne, Rucola, Olivenöl</span></div>
       </div>
+      </details>
     </section>
 
     <section id="kuehlschrank">
-      <h2><span class="nr">5</span>Alles, was der Kühlschrank hergibt</h2>
+      <details>
+      <summary><h2><span class="nr">5</span>Alles, was der Kühlschrank hergibt</h2></summary>
       <p>
         Nastrizza ist Resteküche im besten Sinn. Nimm eine Basis, ein oder zwei Hauptzutaten
         und etwas Frisches obendrauf. Das passt fast immer.
@@ -350,10 +393,12 @@
         <div><b>Würze</b><span>Fenchelsamen, Chili, Sumach, Rosmarin, Kapern, Zitronenschale, grobes Salz</span></div>
         <div><b>Nach dem Backen</b><span>Rucola, Kräuter, Grana-Späne, ein Spritzer gutes Olivenöl, Honig zu Ziegenkäse</span></div>
       </div>
+      </details>
     </section>
 
     <section id="nastrolla">
-      <h2><span class="nr">6</span>Nastrolla – il meglio viene dopo</h2>
+      <details>
+      <summary><h2><span class="nr">6</span>Nastrolla – il meglio viene dopo</h2></summary>
       <p>
         Und was passiert mit den übrig gebliebenen Platten? <b style="font-weight:normal;color:var(--accent)">Auf keinen Fall einfrieren</b>,
         denn dabei verlieren sie völlig ihre Substanz. Stattdessen werden sie aufgerollt: Aus der Resteverwertung
@@ -379,10 +424,12 @@
         <div class="variante"><b>Nastrolla Dolce</b><span>süß, mit Zimt, Zucker und Butter</span></div>
       </div>
       <p class="hinweis">Auch hier gilt: Das sind Anregungen. Alles, was sich fein verteilen lässt, kann mit in die Rolle.</p>
+      </details>
     </section>
 
     <section id="tipps">
-      <h2><span class="nr">7</span>Tipps</h2>
+      <details>
+      <summary><h2><span class="nr">7</span>Tipps</h2></summary>
       <ul class="tipps">
         <li>Pro Person 2–3 Nastrizze einplanen, eine hat ca. 90 g Teig.</li>
         <li>Die gleichmäßige Dicke von ca. 1,8 mm ist das Geheimnis: Ohne dünne Stellen weicht der Boden nicht durch.</li>
@@ -391,10 +438,12 @@
         <li>Ausgerollte Platten nicht einfrieren, sie verlieren dabei ihre Substanz. Lieber eine Nastrolla daraus machen, die lässt sich aufgerollt auch einfrieren.</li>
         <li>Nastrizza schmeckt warm und kalt. Ideal als Aperitivo, zum Teilen und zum Mitnehmen.</li>
       </ul>
+      </details>
     </section>
 
     <section id="konfigurator" class="konf">
-      <h2><span class="nr">8</span>Belag-Konfigurator</h2>
+      <details>
+      <summary><h2><span class="nr">8</span>Belag-Konfigurator</h2></summary>
       <p>
         Zwei Wege zur eigenen Nastrizza: selbst <b style="font-weight:normal;color:var(--accent)">zusammenstellen</b> und sehen, was dazu passt,
         oder im <b style="font-weight:normal;color:var(--accent)">Planmodus</b> antippen, was zu Hause da ist, und Vorschläge bekommen.
@@ -431,6 +480,53 @@
         <div class="vorschlaege" id="p-ergebnis" aria-live="polite"></div>
       </div>
       <p class="hinweis"><a href="#belegen">&#8593; zurück zu Belegen &amp; Backen</a></p>
+      </details>
+    </section>
+
+    <section id="nastrizzata" class="konf">
+      <details>
+      <summary><h2><span class="nr">9</span>Nastrizzata planen</h2></summary>
+      <p>
+        Eine Nastrizzata ist ein Abend mit mehreren Nastrizze hintereinander. Stell die Abfolge zusammen,
+        dann gibt es den Ablaufplan, die Gesamtmengen zum Einkaufen und einen Eventplan mit Uhrzeiten.
+      </p>
+      <div class="karte rechner" style="margin-top:1rem">
+        <div class="eformular">
+          <label>Gäste<input type="number" id="e-gaeste" min="1" max="60" value="6"></label>
+          <label>Erste Nastrizza um<input type="time" id="e-start" value="19:00"></label>
+          <label>Streifen pro Backgang<select id="e-batch"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+          <label>Pause zwischen den Gängen<select id="e-pause"><option value="0">keine</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label>
+        </div>
+        <div class="fuehrung" role="group" aria-label="Teigführung" style="margin-top:0.8rem">
+          <button type="button" data-ef="kurz" aria-pressed="true">Teig am selben Tag</button>
+          <button type="button" data-ef="kalt" aria-pressed="false">Teig am Vortag (Kühlschrank)</button>
+        </div>
+      </div>
+
+      <h3>Die Abfolge</h3>
+      <p class="hinweis" style="margin-top:0">Gänge kommen aus dem Konfigurator („Zur Nastrizzata“), aus dem Planmodus oder aus den 13 Ideen:</p>
+      <div class="aktionen" style="margin-top:0.5rem">
+        <select id="e-idee" aria-label="Idee hinzufügen"><option value="">+ eine der 13 Ideen hinzufügen …</option></select>
+        <a class="knopf" href="#konfigurator" id="e-zum-konf">+ im Konfigurator zusammenstellen</a>
+      </div>
+      <div id="e-liste" class="gaenge"></div>
+      <p class="hinweis" id="e-summe"></p>
+
+      <div id="e-ausgabe" hidden>
+        <h3>Ablaufplan</h3>
+        <div id="e-ablauf"></div>
+        <h3>Gesamtmengen</h3>
+        <div id="e-mengen"></div>
+        <h3>Eventplan</h3>
+        <div id="e-event"></div>
+        <div class="aktionen">
+          <button type="button" class="primaer" id="e-kopie">Plan als Text kopieren</button>
+          <button type="button" id="e-druck">Plan drucken</button>
+          <button type="button" id="e-leeren">Abfolge leeren</button>
+        </div>
+        <p id="e-meldung" class="hinweis" aria-live="polite"></p>
+      </div>
+      </details>
     </section>
   </main>
 
@@ -462,7 +558,7 @@
         ['fleisch', 'Fleisch & Fisch', [
           'salame|Salami|Wu', 'piccante|Scharfe Salami|Wu Sc', 'nduja|’Nduja|Wu Sc', 'cotto|Kochschinken|Wu',
           'crudo|Parmaschinken|Wu|1', 'speck|Speck|Wu', 'salsiccia|Salsiccia / Brät|Wu', 'mortadella|Mortadella|Wu|1',
-          'haehnchen|Hähnchen (Reste)|Wu', 'chorizo|Chorizo|Wu Sc', 'tonno|Thunfisch|Fi', 'sardellen|Sardellen|Fi Sa',
+          'haehnchen|Hähnchen (Reste)|Wu', 'hack|Hackfleisch (angebraten)|Wu', 'rind|Rindfleisch in Streifen|Wu', 'chorizo|Chorizo|Wu Sc', 'tonno|Thunfisch|Fi', 'sardellen|Sardellen|Fi Sa',
           'lachs|Räucherlachs|Fi|1', 'garnelen|Garnelen|Fi']],
         ['gemuese', 'Gemüse', [
           'pomodorini|Kirschtomaten|Me', 'sonnentomate|Getrocknete Tomaten|Me', 'zucchine|Zucchini|Me', 'aubergine|Aubergine|Me',
@@ -508,13 +604,18 @@
       var TAG_SPEZ = 'Fi-Ob Fi-W Fi-Wu Fi-Nu Fi-Su Ob-Me Ob-Sa';
       // Einzelne bewährte oder spezielle Paare (überschreiben die Profile)
       var PAAR_GUT = 'crudo-feige crudo-burrata crudo-rucola crudo-birne mortadella-pistazie mortadella-burrata speck-apfel speck-birne ' +
-        'salsiccia-fenchel nduja-burrata nduja-honig tonno-mais chorizo-garnelen lachs-dill lachs-kapern gorgonzola-birne ' +
+        'hack-zwiebel hack-paprika hack-jalapeno hack-mais rind-zwiebel rind-paprika rind-rucola rind-grana rind-champignons rind-fruehlingszwiebel salsiccia-fenchel nduja-burrata nduja-honig tonno-mais chorizo-garnelen lachs-dill lachs-kapern gorgonzola-birne ' +
         'caprino-rotebete feige-walnuss kuerbis-salbei kartoffel-rosmarin pomodorini-basilikum mozzarella-basilikum burrata-pomodorini ' +
         'zucchine-minze erbsen-minze erbsen-cotto spargel-crudo radicchio-gorgonzola birne-walnuss feta-minze haehnchen-paprika ' +
         'garnelen-zucchine fenchel-apfel fenchel-tonno feta-oliven tonno-zwiebel sardellen-kapern';
       var PAAR_SPEZ = 'ananas-tonno tonno-sardellen lachs-pomodoro mais-gorgonzola';
 
       // ---------- Aufbereitung ----------
+      // innerhalb jeder Gruppe alphabetisch
+      function abc(a, b) { return a.localeCompare(b, 'de', { sensitivity: 'base' }); }
+      ZUTATEN.forEach(function (g) { g[2].sort(function (a, b) { return abc(a.split('|')[1], b.split('|')[1]); }); });
+      GEWUERZE.sort(function (a, b) { return abc(a[1], b[1]); });
+      BASEN.sort(function (a, b) { return abc(a.n, b.n); });
       var Z = {}, ORD = [];
       ZUTATEN.forEach(function (g) {
         g[2].forEach(function (e) {
@@ -638,7 +739,6 @@
           box.appendChild(kopf);
           var chips = document.createElement('div'); chips.className = 'chips';
           var reihe = g[2].map(function (e) { var id = e.split('|')[0]; return { id: id, st: basis ? stufe(basis, id, alle()) : null }; });
-          if (basis) reihe.sort(function (a, b) { return RANG[a.st] - RANG[b.st]; });
           var n = 0;
           reihe.forEach(function (r) {
             var an = liste.indexOf(r.id) >= 0;
@@ -662,7 +762,6 @@
         box.innerHTML = '<div>Gewürze</div>';
         var chips = document.createElement('div'); chips.className = 'chips';
         var reihe = GEWUERZE.map(function (g) { return { id: g[0], st: basis ? gewuerzStufe(g[0], basis, alle()) : null }; });
-        if (basis) reihe.sort(function (a, b) { return RANG[a.st] - RANG[b.st]; });
         reihe.forEach(function (r) {
           var an = gewuerz.indexOf(r.id) >= 0;
           if (nurSehr && basis && r.st !== 'sehr' && !an) return;
@@ -694,6 +793,11 @@
           (gewuerz.length ? '<p>Gewürzt mit ' + gewuerz.map(function (g) { return GW[g].n; }).join(', ') + '.</p>' : '') +
           (nachher.length ? '<p>Erst nach dem Backen drauf: ' + nachher.join(', ') + '.</p>' : '') +
           '<p>Dann mit dem Schieber auf den heißen Backstein, 3–5 Minuten, fertig.</p>';
+        var zu = chip('+ Zur Nastrizzata', '', false, function () {
+          window.Nastrizzata.dazu({ b: basis, z: haupt.slice(), g: gewuerz.slice(), f: frisch.slice() });
+        });
+        zu.style.marginTop = '0.7rem';
+        elErg.appendChild(zu);
       }
 
       document.getElementById('k-filter').addEventListener('change', function (e) { nurSehr = e.target.checked; zeichne(); });
@@ -775,7 +879,10 @@
             modus('bau'); zeichne();
             document.getElementById('k-ergebnis').scrollIntoView({ block: 'center' });
           });
-          d.appendChild(btn); elPE.appendChild(d);
+          d.appendChild(btn);
+          var zu = chip('+ Zur Nastrizzata', '', false, function () { window.Nastrizzata.dazu({ b: k.b, z: k.z.slice(), g: gws.slice(), f: frs.slice() }); });
+          zu.style.marginLeft = '0.4rem';
+          d.appendChild(zu); elPE.appendChild(d);
         });
       }
       document.getElementById('p-los').addEventListener('click', vorschlaege);
@@ -790,6 +897,237 @@
       }
       document.getElementById('m-bau').addEventListener('click', function () { modus('bau'); });
       document.getElementById('m-plan').addEventListener('click', function () { modus('plan'); zeichnePlan(); });
+
+
+      // ---------- Nastrizzata ----------
+      var IDEEN = [
+        ['Margherita al basilico', 'pomodoro', 'mozzarella pomodorini', '', 'basilikum'],
+        ['Salame al finocchio', 'pomodoro', 'salame', 'fenchelsamen', ''],
+        ['Prosciutto e funghi', 'besciamella', 'cotto champignons', '', ''],
+        ['Tonno al sumacco', 'pomodoro', 'tonno zwiebel oliven', 'sumach', ''],
+        ['Bianca al finocchio', 'besciamella', 'fenchel', 'pfeffer', ''],
+        ['Bianca di zucchine e caprino', 'besciamella', 'zucchine caprino', 'pfeffer', ''],
+        ['Bianca al prosciutto', 'besciamella', 'cotto champignons', '', ''],
+        ['Piccante', 'pomodoro', 'piccante zwiebel', 'chili', ''],
+        ['Bianca di finocchio e mela', 'besciamella', 'fenchel apfel walnuss', '', ''],
+        ['Tonno piccante', 'pomodoro', 'tonno zwiebel', 'chili', ''],
+        ['Caprino al sumacco', 'pomodoro', 'caprino zwiebel', 'sumach', 'rucola'],
+        ['Zucchine, limone e pepe', 'besciamella', 'zucchine', 'zitrone pfeffer', ''],
+        ['Prosciutto affumicato', 'besciamella', 'speck grana', '', 'rucola']
+      ];
+      function teile(x) { return x ? x.split(' ') : []; }
+      // Richtwerte in Gramm pro Streifen (ca. 90 g Teig, 30–35 cm)
+      var MENGE_BASIS = { pomodoro: 35, besciamella: 35, creme: 30, ricotta: 30, frischkaese: 25, pesto: 15, olio: 6 };
+      var MENGE_EXTRA = { grana: 10, pecorino: 10, sardellen: 8, kapern: 8, oliven: 15, jalapeno: 10, peperoni: 12, sonnentomate: 15,
+        zwiebel: 20, fruehlingszwiebel: 10, granatapfel: 10, datteln: 15, crudo: 20, mortadella: 20, lachs: 20, hack: 30,
+        rucola: 8, basilikum: 2, petersilie: 2, minze: 2, dill: 2, schnittlauch: 2, kresse: 3, honig: 6, balsamico: 5 };
+      var MENGE_GRUPPE = { kaese: 30, fleisch: 25, gemuese: 35, obst: 25, frisch: 3 };
+      function menge(id) {
+        if (MENGE_EXTRA[id] !== undefined) return MENGE_EXTRA[id];
+        if (Z[id].tags.indexOf('Nu') >= 0) return 8;
+        return MENGE_GRUPPE[Z[id].g];
+      }
+      var VORBEREITEN = {
+        besciamella: 'Besciamella kochen und abkühlen lassen',
+        hack: 'Hackfleisch krümelig anbraten und würzen',
+        rind: 'Rindfleisch in dünne Streifen schneiden und kurz scharf anbraten',
+        haehnchen: 'Hähnchen klein zupfen',
+        salsiccia: 'Salsiccia aus der Haut drücken und in kleine Stücke zupfen',
+        kartoffel: 'Kartoffeln hauchdünn hobeln',
+        suesskartoffel: 'Süßkartoffel hauchdünn hobeln',
+        kuerbis: 'Kürbis hauchdünn hobeln',
+        rotebete: 'Rote Bete dünn hobeln',
+        zucchine: 'Zucchini in dünne Scheiben schneiden',
+        aubergine: 'Aubergine in dünne Scheiben schneiden',
+        champignons: 'Champignons in Scheiben schneiden',
+        brokkoli: 'Brokkoli in kleine Röschen teilen und kurz blanchieren',
+        spargel: 'Spargel schräg in dünne Stücke schneiden'
+      };
+
+      var ev = speicher('nastrizzata') || {};
+      var E = { gaeste: ev.gaeste || 6, start: ev.start || '19:00', batch: ev.batch || 1, pause: ev.pause === undefined ? 10 : ev.pause,
+        f: ev.f || 'kurz', gaenge: Array.isArray(ev.gaenge) ? ev.gaenge.filter(function (g) { return g && BT[g.b]; }) : [] };
+      function sichern() { speicher('nastrizzata', E); }
+      var elEL = document.getElementById('e-liste'), elES = document.getElementById('e-summe');
+
+      function gangName(g) {
+        if (g.name) return g.name;
+        return 'Nastrizza ' + basisName(g.b).art + ': ' + g.z.map(function (z) { return Z[z].n; }).join(', ');
+      }
+      function gangZusatz(g) {
+        var t = [basisName(g.b).n];
+        if (g.g.length) t.push(g.g.map(function (x) { return GW[x].n; }).join(', '));
+        if (g.f.length) t.push('danach ' + g.f.map(function (x) { return Z[x].n; }).join(', '));
+        return t.join(' · ');
+      }
+      function standardAnzahl() { return Math.max(1, Math.ceil(E.gaeste / 2)); }
+
+      function oeffne(id) {
+        var d = document.querySelector('#' + id + ' > details');
+        if (d) d.open = true;
+      }
+
+      window.Nastrizzata = {
+        dazu: function (g) {
+          g.n = standardAnzahl();
+          E.gaenge.push(g); sichern(); zeichneEvent();
+          oeffne('nastrizzata');
+          var meld = document.getElementById('e-summe');
+          meld.scrollIntoView({ block: 'center' });
+        }
+      };
+
+      var sel = document.getElementById('e-idee');
+      IDEEN.forEach(function (x, i) { var o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + '. ' + x[0]; sel.appendChild(o); });
+      sel.addEventListener('change', function () {
+        if (sel.value === '') return;
+        var x = IDEEN[+sel.value];
+        E.gaenge.push({ name: x[0], b: x[1], z: teile(x[2]), g: teile(x[3]), f: teile(x[4]), n: standardAnzahl() });
+        sel.value = ''; sichern(); zeichneEvent();
+      });
+      document.getElementById('e-zum-konf').addEventListener('click', function () { oeffne('konfigurator'); });
+
+      function feld(id, key, zahl) {
+        var el = document.getElementById(id);
+        el.value = E[key];
+        el.addEventListener('change', function () { E[key] = zahl ? Math.max(zahl === 2 ? 0 : 1, +el.value || 0) : el.value; sichern(); zeichneEvent(); });
+      }
+      feld('e-gaeste', 'gaeste', 1); feld('e-start', 'start'); feld('e-batch', 'batch', 1); feld('e-pause', 'pause', 2);
+      document.querySelectorAll('[data-ef]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.ef === E.f ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          E.f = b.dataset.ef; sichern();
+          document.querySelectorAll('[data-ef]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          zeichneEvent();
+        });
+      });
+
+      function minuten(hhmm) { var t = (hhmm || '19:00').split(':'); return (+t[0]) * 60 + (+t[1] || 0); }
+      function uhr(m) { var tag = Math.floor(m / 1440); m = ((m % 1440) + 1440) % 1440; var s = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); return tag < 0 ? 'Vortag ' + s : s; }
+      function gr(x) { return x >= 1000 ? (Math.round(x / 100) / 10).toString().replace('.', ',') + ' kg' : x < 10 ? (Math.round(x * 10) / 10).toString().replace('.', ',') + ' g' : Math.round(x) + ' g'; }
+      function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+      var planText = '';
+      function zeichneEvent() {
+        elEL.innerHTML = '';
+        E.gaenge.forEach(function (g, i) {
+          var d = document.createElement('div');
+          d.className = 'gang ' + gesamt(g.b, g.z.concat(g.f), g.g);
+          d.innerHTML = '<span class="nr">' + (i + 1) + '</span><div class="was">' + esc(gangName(g)) + '<small>' + esc(gangZusatz(g)) + '</small></div>';
+          var st = document.createElement('div'); st.className = 'steuer';
+          [['↑', -1], ['↓', 1]].forEach(function (k) {
+            var b = document.createElement('button'); b.type = 'button'; b.textContent = k[0]; b.title = k[1] < 0 ? 'früher' : 'später';
+            b.disabled = (k[1] < 0 && i === 0) || (k[1] > 0 && i === E.gaenge.length - 1);
+            b.onclick = function () { var j = i + k[1]; var t = E.gaenge[i]; E.gaenge[i] = E.gaenge[j]; E.gaenge[j] = t; sichern(); zeichneEvent(); };
+            st.appendChild(b);
+          });
+          var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'entfernen';
+          x.onclick = function () { E.gaenge.splice(i, 1); sichern(); zeichneEvent(); };
+          st.appendChild(x); d.appendChild(st);
+          var anz = document.createElement('label'); anz.className = 'anz';
+          anz.innerHTML = 'Streifen:';
+          var inp = document.createElement('input'); inp.type = 'number'; inp.min = 1; inp.max = 99; inp.value = g.n;
+          inp.onchange = function () { g.n = Math.max(1, Math.min(99, +inp.value || 1)); sichern(); zeichneEvent(); };
+          anz.appendChild(inp); d.appendChild(anz);
+          elEL.appendChild(d);
+        });
+        var summe = E.gaenge.reduce(function (a, g) { return a + g.n; }, 0);
+        var min = E.gaeste * 2, max = E.gaeste * 3;
+        if (!E.gaenge.length) { elES.textContent = 'Noch keine Nastrizza in der Abfolge.'; }
+        else elES.textContent = 'Zusammen ' + summe + ' Streifen für ' + E.gaeste + ' Gäste. Empfohlen sind ' + min + '–' + max + ' (2–3 pro Person)' +
+          (summe < min ? ', da ist noch Luft.' : summe > max ? ', das wird ein üppiger Abend.' : ', passt.');
+        document.getElementById('e-ausgabe').hidden = !E.gaenge.length;
+        if (E.gaenge.length) plane(summe);
+      }
+
+      function plane(summe) {
+        var T = minuten(E.start), BACK = 5;
+        // Ablauf: Gänge nacheinander, je Backgang ca. 5 Minuten inkl. Einschießen
+        var t = T, ablauf = [];
+        E.gaenge.forEach(function (g, i) {
+          var gaenge = Math.ceil(g.n / E.batch), dauer = gaenge * BACK;
+          ablauf.push({ g: g, i: i, von: t, bis: t + dauer, backgaenge: gaenge });
+          t += dauer + (i < E.gaenge.length - 1 ? +E.pause : 0);
+        });
+        var ende = t;
+        var html = '<table class="plan-tab"><tr><th>Zeit</th><th>Nastrizza</th><th style="text-align:right">Streifen</th></tr>';
+        ablauf.forEach(function (a) {
+          html += '<tr><td class="zeit">' + uhr(a.von) + '–' + uhr(a.bis) + '</td><td>' + (a.i + 1) + '. ' + esc(gangName(a.g)) + '<small style="display:block;color:var(--muted)">' + esc(gangZusatz(a.g)) + '</small></td><td class="menge">' + a.g.n + '</td></tr>';
+        });
+        html += '</table><p class="hinweis">Gerechnet mit ca. 5 Minuten pro Backgang (3–5 Minuten backen plus Einschießen) und ' + E.batch + ' Streifen pro Backgang. Ende gegen ' + uhr(ende) + '.</p>';
+        document.getElementById('e-ablauf').innerHTML = html;
+
+        // Mengen
+        var teig = summe * 90 * 1.05, mehl = teig / 1.625;
+        var kurz = E.f === 'kurz';
+        var teigZeilen = [['Mehl (Tipo 00 / Type 550)', gr(mehl)], ['Wasser', gr(mehl * 0.6)], ['Salz', gr(mehl * 0.025)],
+          ['Hefe', kurz ? gr(mehl * 0.014) + ' frisch oder ' + gr(mehl * 0.005) + ' trocken' : gr(Math.max(1, mehl * 0.002)) + ' frisch oder ' + gr(Math.max(0.5, mehl * 0.0008)) + ' trocken']];
+        var basisM = {}, zutM = {}, gewS = {}, frM = {};
+        E.gaenge.forEach(function (g) {
+          basisM[g.b] = (basisM[g.b] || 0) + MENGE_BASIS[g.b] * g.n;
+          g.z.forEach(function (z) { zutM[z] = (zutM[z] || 0) + menge(z) * g.n; });
+          g.f.forEach(function (z) { frM[z] = (frM[z] || 0) + menge(z) * g.n; });
+          g.g.forEach(function (x) { gewS[x] = 1; });
+        });
+        function tabelle(titel, zeilen) {
+          if (!zeilen.length) return '';
+          return '<div class="mengen-gr">' + titel + '</div><table><tbody>' + zeilen.map(function (z) { return '<tr><td>' + esc(z[0]) + '</td><td class="menge">' + esc(z[1]) + '</td></tr>'; }).join('') + '</tbody></table>';
+        }
+        var bz = Object.keys(basisM).map(function (b) { return [basisName(b).n, gr(basisM[b])]; });
+        var zz = Object.keys(zutM).sort(function (a, b) { return abc(Z[a].n, Z[b].n); }).map(function (z) { return [Z[z].n, gr(zutM[z])]; });
+        var fz = Object.keys(frM).sort(function (a, b) { return abc(Z[a].n, Z[b].n); }).map(function (z) { return [Z[z].n, gr(frM[z])]; });
+        var gz = Object.keys(gewS).sort(function (a, b) { return abc(GW[a].n, GW[b].n); }).map(function (x) { return [GW[x].n, 'nach Geschmack']; });
+        document.getElementById('e-mengen').innerHTML =
+          '<p class="hinweis" style="margin-top:0">' + summe + ' Streifen à ca. 90 g Teig, plus 5 % Reserve. Übrige Platten werden Nastrolla. Die Beläge sind Richtwerte pro Streifen hochgerechnet.</p>' +
+          tabelle('Teig (ca. ' + gr(teig) + ')', teigZeilen) + tabelle('Grundbeläge', bz) + tabelle('Zutaten', zz) + tabelle('Frisch nach dem Backen', fz) + tabelle('Gewürze', gz);
+
+        // Eventplan
+        var ev = [], vor = {};
+        if (kurz) {
+          ev.push([T - 210, 'Teig ansetzen: kneten und ca. 2 Stunden abgedeckt gehen lassen']);
+        } else {
+          ev.push([T - 1440, 'Am Vortag (12–24 Stunden vorher): Teig kneten, 1 Stunde anspringen lassen, dann ab in den Kühlschrank']);
+          ev.push([T - 90, 'Teig aus dem Kühlschrank nehmen']);
+        }
+        ev.push([T - 75, 'Ofen mit Backstein auf höchste Stufe vorheizen (mind. 45–60 Minuten)']);
+        E.gaenge.forEach(function (g) { (g.z.concat([g.b])).forEach(function (z) { if (VORBEREITEN[z]) vor[VORBEREITEN[z]] = 1; }); });
+        var auf = ['Beläge vorbereiten und bereitstellen: Grundbeläge anrühren'].concat(Object.keys(vor));
+        ev.push([T - 70, auf.join('; ')]);
+        ev.push([T - 40, 'Ausrollen beginnen: Streifen für die ersten Gänge auf Backpapier legen (abgedeckt hält das bis zu einer Stunde)']);
+        ablauf.forEach(function (a, i) {
+          ev.push([a.von, (i + 1) + '. ' + gangName(a.g) + ': belegen und backen (' + a.backgaenge + (a.backgaenge > 1 ? ' Backgänge' : ' Backgang') + ')']);
+          if (i < ablauf.length - 1 && E.pause > 0) ev.push([a.bis, 'Pause: servieren, nächste Streifen ausrollen und belegen']);
+        });
+        ev.push([ende, 'Fertig. Übrige Teigplatten zu Nastrolla aufrollen (Kühlschrank 1–2 Tage oder einfrieren)']);
+        ev.sort(function (a, b) { return a[0] - b[0]; });
+        document.getElementById('e-event').innerHTML = '<table class="plan-tab"><tbody>' + ev.map(function (e) {
+          var z = e[0] <= T - 1440 ? 'Vortag' : uhr(e[0]);
+          return '<tr><td class="zeit">' + z + '</td><td>' + esc(e[1]) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+
+        // Text zum Kopieren
+        var L = ['NASTRIZZATA · ' + E.gaeste + ' Gäste · Start ' + uhr(T), '', 'ABLAUF'];
+        ablauf.forEach(function (a) { L.push(uhr(a.von) + '–' + uhr(a.bis) + '  ' + (a.i + 1) + '. ' + gangName(a.g) + ' (' + a.g.n + ' Streifen) – ' + gangZusatz(a.g)); });
+        L.push('', 'EINKAUF / MENGEN');
+        teigZeilen.concat(bz, zz, fz).forEach(function (z) { L.push('- ' + z[0] + ': ' + z[1]); });
+        if (gz.length) L.push('- Gewürze: ' + gz.map(function (z) { return z[0]; }).join(', '));
+        L.push('', 'EVENTPLAN');
+        ev.forEach(function (e) { L.push((e[0] <= T - 1440 ? 'Vortag' : uhr(e[0])) + '  ' + e[1]); });
+        L.push('', 'Rezept: https://fruthzeug.de/projekte/nastrizza/');
+        planText = L.join('\n');
+      }
+
+      document.getElementById('e-kopie').addEventListener('click', function () {
+        var m = document.getElementById('e-meldung');
+        if (navigator.clipboard) navigator.clipboard.writeText(planText).then(function () { m.textContent = 'Plan kopiert. Einfach in eine Nachricht einfügen.'; }, function () { m.textContent = 'Kopieren nicht möglich.'; });
+        else m.textContent = 'Kopieren wird von diesem Browser nicht unterstützt.';
+      });
+      document.getElementById('e-druck').addEventListener('click', function () {
+        document.body.classList.add('nur-plan'); window.print();
+        setTimeout(function () { document.body.classList.remove('nur-plan'); }, 500);
+      });
+      document.getElementById('e-leeren').addEventListener('click', function () { E.gaenge = []; sichern(); zeichneEvent(); });
+      zeichneEvent();
 
       zeichne(); zeichnePlan();
     })();
@@ -841,6 +1179,31 @@
         } else { hinweis.textContent = url; }
       });
       document.getElementById('drucken-btn').addEventListener('click', function () { window.print(); });
+
+      // Akkordeons: Sprungziele aufklappen, beim Drucken alles zeigen
+      var alleDetails = Array.prototype.slice.call(document.querySelectorAll('main details'));
+      function zielAuf(hash) {
+        if (!hash || hash.length < 2) return;
+        var el = document.getElementById(hash.slice(1));
+        if (!el) return;
+        var d = el.matches('section') ? el.querySelector(':scope > details') : el.closest('details');
+        if (d && !d.open) d.open = true;
+      }
+      document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+        a.addEventListener('click', function () { zielAuf(a.getAttribute('href')); });
+      });
+      window.addEventListener('hashchange', function () { zielAuf(location.hash); });
+      zielAuf(location.hash);
+      if (location.hash) { var ziel = document.getElementById(location.hash.slice(1)); if (ziel) setTimeout(function () { ziel.scrollIntoView(); }, 50); }
+      var alleBtn = document.getElementById('alle-btn');
+      alleBtn.addEventListener('click', function () {
+        var auf = alleDetails.some(function (d) { return !d.open; });
+        alleDetails.forEach(function (d) { d.open = auf; });
+        alleBtn.textContent = auf ? 'Alle zuklappen' : 'Alle aufklappen';
+      });
+      var vorDruck = [];
+      window.addEventListener('beforeprint', function () { vorDruck = alleDetails.map(function (d) { return d.open; }); alleDetails.forEach(function (d) { d.open = true; }); });
+      window.addEventListener('afterprint', function () { alleDetails.forEach(function (d, i) { d.open = vorDruck[i]; }); });
     })();
   </script>
 </body>
