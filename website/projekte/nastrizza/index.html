@@ -226,6 +226,16 @@
     .zahlwahl output { min-width: 1.6rem; text-align: center; font-size: 1.1rem; color: var(--text); }
     .gang .anz a { color: var(--muted); font-size: 0.82rem; }
     .gang .anz .auto { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0 0.45rem; }
+    .folge-band { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.6rem; }
+    .folge-band button { font: inherit; width: 2.3rem; height: 2.3rem; border-radius: 8px; border: 2px solid transparent; cursor: pointer; color: #1a120c; font-weight: bold; padding: 0; }
+    .folge-band button.gewaehlt { border-color: var(--text); transform: scale(1.08); }
+    .folge-band small { display: block; font-size: 0.6rem; font-weight: normal; line-height: 1; opacity: .75; }
+    .folge-liste { list-style: none; margin-top: 0.8rem; display: grid; gap: 0.3rem; }
+    .folge-liste li { display: grid; grid-template-columns: 2.2rem 3.2rem 1fr auto; gap: 0.5rem; align-items: center; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.35rem 0.6rem; font-size: 0.93rem; }
+    .folge-liste .nr { color: var(--muted); text-align: right; }
+    .folge-liste .zeit { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .folge-liste .steuer button { padding: 0.1rem 0.5rem; font-size: 0.85rem; }
+    .buchst { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 6px; color: #1a120c; font-weight: bold; font-size: 0.85rem; margin-right: 0.4rem; vertical-align: 1px; font-family: Georgia, serif; }
     .aktionen { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
 
     @media print {
@@ -526,7 +536,7 @@
           <label>Gäste<input type="number" id="e-gaeste" min="1" max="60" value="6"></label>
           <label>Erste Nastrizza um<input type="time" id="e-start" value="19:00"></label>
           <label>Nastrizze gleichzeitig auf dem Stein<select id="e-batch"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
-          <label>Pause zwischen den Gängen<select id="e-pause"><option value="0">keine</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label>
+          <label>Extra-Pause nach jedem Backgang<select id="e-pause"><option value="0" selected>keine</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option></select></label>
         </div>
         <div class="fuehrung" role="group" aria-label="Teigführung" style="margin-top:0.8rem">
           <button type="button" data-ef="kurz" aria-pressed="true">Teig am selben Tag</button>
@@ -534,8 +544,8 @@
         </div>
       </div>
 
-      <h3>Die Abfolge</h3>
-      <p class="hinweis" style="margin-top:0">Gänge kommen aus dem Konfigurator („Zur Nastrizzata“), aus dem Planmodus oder aus den 13 Ideen:</p>
+      <h3>Die Sorten</h3>
+      <p class="hinweis" style="margin-top:0">Sorten kommen aus dem Konfigurator („Zur Nastrizzata“), aus dem Planmodus oder aus den 13 Ideen. Pro Sorte legst du fest, wie viele Nastrizze es davon gibt.</p>
       <div class="aktionen" style="margin-top:0.5rem">
         <select id="e-idee" aria-label="Idee hinzufügen"><option value="">+ eine der 13 Ideen hinzufügen …</option></select>
         <a class="knopf" href="#konfigurator" id="e-zum-konf">+ im Konfigurator zusammenstellen</a>
@@ -543,6 +553,16 @@
       <div class="uebersicht" id="e-uebersicht" aria-live="polite"></div>
       <div id="e-liste" class="gaenge"></div>
       <p class="hinweis" id="e-summe"></p>
+      <div id="e-folge-box" hidden>
+        <h3>Backfolge <em class="zaehler" id="e-folge-art"></em></h3>
+        <p class="hinweis" style="margin-top:0">Jede Nastrizza einzeln in der Reihenfolge, in der sie aus dem Ofen kommt. Zum Tauschen zwei Felder nacheinander antippen oder in der Liste mit ↑ ↓ verschieben.</p>
+        <div class="folge-band" id="e-band"></div>
+        <div class="aktionen" style="margin-top:0.6rem">
+          <button type="button" id="e-abwechselnd">Abwechselnd anordnen</button>
+          <button type="button" id="e-block">Sorten am Stück</button>
+        </div>
+        <ol class="folge-liste" id="e-folge"></ol>
+      </div>
 
       <div id="e-ausgabe" hidden>
         <div class="optionen" role="group" aria-label="Ausgaben">
@@ -1043,10 +1063,19 @@
       };
 
       var ev = speicher('nastrizzata') || {};
-      var E = { opt: ev.opt || { ablauf: true, einkauf: false, zeit: false }, gaeste: ev.gaeste || 6, start: ev.start || '19:00', batch: ev.batch || 1, pause: ev.pause === undefined ? 10 : ev.pause,
-        f: ev.f || 'kurz', gaenge: Array.isArray(ev.gaenge) ? ev.gaenge.filter(function (g) { return g && BT[g.b]; }) : [] };
+      var E = { opt: ev.opt || { ablauf: true, einkauf: false, zeit: false }, gaeste: ev.gaeste || 6, start: ev.start || '19:00', batch: ev.batch || 1,
+        pauseB: ev.pauseB || 0, f: ev.f || 'kurz',
+        gaenge: Array.isArray(ev.gaenge) ? ev.gaenge.filter(function (g) { return g && BT[bw(g.b)]; }) : [],
+        folge: Array.isArray(ev.folge) ? ev.folge : [], manuell: !!ev.manuell };
+      var uidZaehler = 0;
+      function neueUid() { return 's' + Date.now().toString(36) + (uidZaehler++); }
+      E.gaenge.forEach(function (g) { if (!g.u) g.u = neueUid(); });
       function sichern() { speicher('nastrizzata', E); }
       var elEL = document.getElementById('e-liste'), elES = document.getElementById('e-summe');
+      var FARBEN = ['#e0a05a', '#7cc47f', '#8fb8e8', '#d98cb3', '#e8d070', '#b99ae6', '#6fcfc0', '#e88b7a', '#c2c2a0', '#a3d66b'];
+      function buchstabe(i) { return i < 26 ? String.fromCharCode(65 + i) : 'S' + (i + 1); }
+      function sortenIndex(u) { for (var i = 0; i < E.gaenge.length; i++) if (E.gaenge[i].u === u) return i; return -1; }
+      function marke(i) { return '<span class="buchst" style="background:' + FARBEN[i % FARBEN.length] + '">' + buchstabe(i) + '</span>'; }
 
       function gangName(g) {
         if (g.name) return g.name;
@@ -1058,8 +1087,7 @@
         if (g.f.length) t.push('danach ' + g.f.map(function (x) { return Z[x].n; }).join(', '));
         return t.join(' · ');
       }
-      function standardAnzahl() { return 1; }
-      // Ziel: ca. 2,5 Nastrizze pro Person; nicht von Hand gesetzte Gänge teilen sich den Rest gleichmäßig
+      // Ziel: ca. 2,5 Nastrizze pro Person; nicht von Hand gesetzte Sorten teilen sich den Rest gleichmäßig
       function verteile() {
         var ziel = Math.round(E.gaeste * 2.5);
         var auto = E.gaenge.filter(function (g) { return !g.m; });
@@ -1069,6 +1097,25 @@
         var je = Math.floor(rest / auto.length), extra = rest - je * auto.length;
         auto.forEach(function (g, i) { g.n = je + (i < extra ? 1 : 0); });
       }
+      // Backfolge abwechselnd: jede Sorte gleichmäßig über den Abend verteilt (A B C A B C …)
+      function abwechselnd() {
+        var plaetze = [];
+        E.gaenge.forEach(function (g, si) { for (var k = 0; k < g.n; k++) plaetze.push({ u: g.u, p: k / g.n, si: si }); });
+        plaetze.sort(function (a, b) { return a.p - b.p || a.si - b.si; });
+        return plaetze.map(function (x) { return x.u; });
+      }
+      function amStueck() {
+        var f = []; E.gaenge.forEach(function (g) { for (var k = 0; k < g.n; k++) f.push(g.u); }); return f;
+      }
+      // Folge an geänderte Anzahlen anpassen, ohne die eigene Reihenfolge zu zerstören
+      function abgleichen() {
+        if (!E.manuell) { E.folge = abwechselnd(); return; }
+        var soll = {}; E.gaenge.forEach(function (g) { soll[g.u] = g.n; });
+        var ist = {}, neu = [];
+        E.folge.forEach(function (u) { if (soll[u] && (ist[u] || 0) < soll[u]) { neu.push(u); ist[u] = (ist[u] || 0) + 1; } });
+        E.gaenge.forEach(function (g) { for (var k = ist[g.u] || 0; k < g.n; k++) neu.push(g.u); });
+        E.folge = neu;
+      }
 
       function oeffne(id) {
         var d = document.querySelector('#' + id + ' > details');
@@ -1077,7 +1124,7 @@
 
       window.Nastrizzata = {
         dazu: function (g) {
-          g.n = standardAnzahl();
+          g.n = 1; g.u = neueUid();
           E.gaenge.push(g); sichern(); zeichneEvent();
           return E.gaenge.length;
         }
@@ -1088,7 +1135,7 @@
       sel.addEventListener('change', function () {
         if (sel.value === '') return;
         var x = IDEEN[+sel.value];
-        E.gaenge.push({ name: x[0], b: x[1], z: teile(x[2]), g: teile(x[3]), f: teile(x[4]), n: standardAnzahl() });
+        E.gaenge.push({ u: neueUid(), name: x[0], b: x[1], z: teile(x[2]), g: teile(x[3]), f: teile(x[4]), n: 1 });
         sel.value = ''; sichern(); zeichneEvent();
       });
       document.getElementById('e-zum-konf').addEventListener('click', function () { oeffne('konfigurator'); });
@@ -1098,7 +1145,7 @@
         el.value = E[key];
         el.addEventListener('change', function () { E[key] = zahl ? Math.max(zahl === 2 ? 0 : 1, +el.value || 0) : el.value; sichern(); zeichneEvent(); });
       }
-      feld('e-gaeste', 'gaeste', 1); feld('e-start', 'start'); feld('e-batch', 'batch', 1); feld('e-pause', 'pause', 2);
+      feld('e-gaeste', 'gaeste', 1); feld('e-start', 'start'); feld('e-batch', 'batch', 1); feld('e-pause', 'pauseB', 2);
       document.querySelectorAll('[data-ef]').forEach(function (b) {
         b.setAttribute('aria-pressed', b.dataset.ef === E.f ? 'true' : 'false');
         b.addEventListener('click', function () {
@@ -1107,32 +1154,46 @@
           zeichneEvent();
         });
       });
+      document.getElementById('e-abwechselnd').addEventListener('click', function () { E.manuell = false; sichern(); zeichneEvent(); });
+      document.getElementById('e-block').addEventListener('click', function () { E.folge = amStueck(); E.manuell = true; sichern(); zeichneEvent(); });
 
       function minuten(hhmm) { var t = (hhmm || '19:00').split(':'); return (+t[0]) * 60 + (+t[1] || 0); }
       function uhr(m) { var tag = Math.floor(m / 1440); m = ((m % 1440) + 1440) % 1440; var s = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); return tag < 0 ? 'Vortag ' + s : s; }
       function gr(x) { return x >= 1000 ? (Math.round(x / 100) / 10).toString().replace('.', ',') + ' kg' : x < 10 ? (Math.round(x * 10) / 10).toString().replace('.', ',') + ' g' : Math.round(x) + ' g'; }
       function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-      var planText = '', planDaten = null;
+      // Zeiten der einzelnen Nastrizze: je Backgang ca. 5 Minuten, E.batch Stück gleichzeitig
+      function zeiten() {
+        var T = minuten(E.start), BACK = 5, res = [];
+        E.folge.forEach(function (u, k) {
+          var bg = Math.floor(k / E.batch);
+          var von = T + bg * (BACK + (+E.pauseB));
+          res.push({ u: u, von: von, bis: von + BACK, bg: bg });
+        });
+        return res;
+      }
+
+      var planText = '', planDaten = null, tauschVon = -1;
+      function tausche(a, b) { var t = E.folge[a]; E.folge[a] = E.folge[b]; E.folge[b] = t; E.manuell = true; sichern(); zeichneEvent(); }
       function zeichneEvent() {
-        verteile();
+        verteile(); abgleichen();
         elEL.innerHTML = '';
         E.gaenge.forEach(function (g, i) {
           var d = document.createElement('div');
           d.className = 'gang ' + gesamt(g.b, g.z.concat(g.f), g.g);
-          d.innerHTML = '<span class="nr">' + (i + 1) + '</span><div class="was">' + esc(gangName(g)) + flagHtml(g.b, g.z.concat(g.f)) + '<small>' + esc(gangZusatz(g)) + '</small></div>';
+          d.innerHTML = '<span class="nr">' + marke(i) + '</span><div class="was">' + esc(gangName(g)) + flagHtml(g.b, g.z.concat(g.f)) + '<small>' + esc(gangZusatz(g)) + '</small></div>';
           var st = document.createElement('div'); st.className = 'steuer';
           [['↑', -1], ['↓', 1]].forEach(function (k) {
-            var b = document.createElement('button'); b.type = 'button'; b.textContent = k[0]; b.title = k[1] < 0 ? 'früher' : 'später';
+            var b = document.createElement('button'); b.type = 'button'; b.textContent = k[0]; b.title = k[1] < 0 ? 'nach oben' : 'nach unten';
             b.disabled = (k[1] < 0 && i === 0) || (k[1] > 0 && i === E.gaenge.length - 1);
             b.onclick = function () { var j = i + k[1]; var t = E.gaenge[i]; E.gaenge[i] = E.gaenge[j]; E.gaenge[j] = t; sichern(); zeichneEvent(); };
             st.appendChild(b);
           });
-          var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'entfernen';
+          var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'Sorte entfernen';
           x.onclick = function () { E.gaenge.splice(i, 1); sichern(); zeichneEvent(); };
           st.appendChild(x); d.appendChild(st);
           var anz = document.createElement('div'); anz.className = 'anz';
-          anz.appendChild(document.createTextNode('Nastrizze von dieser Sorte:'));
+          anz.appendChild(document.createTextNode('Anzahl:'));
           var zw = document.createElement('span'); zw.className = 'zahlwahl';
           function setze(n) { g.n = Math.max(1, Math.min(99, n)); g.m = true; sichern(); zeichneEvent(); }
           var minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.disabled = g.n <= 1; minus.onclick = function () { setze(g.n - 1); };
@@ -1140,48 +1201,80 @@
           var plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+'; plus.onclick = function () { setze(g.n + 1); };
           zw.appendChild(minus); zw.appendChild(out); zw.appendChild(plus); anz.appendChild(zw);
           if (g.m) {
-            var a = document.createElement('a'); a.href = '#'; a.textContent = 'automatisch verteilen';
+            var a = document.createElement('a'); a.href = '#'; a.textContent = 'automatisch';
             a.onclick = function (e) { e.preventDefault(); g.m = false; sichern(); zeichneEvent(); };
             anz.appendChild(a);
           } else {
-            var t = document.createElement('span'); t.className = 'auto'; t.textContent = 'auto'; t.title = 'Automatisch verteilt: ca. 2,5 Nastrizze pro Gast über alle Gänge'; anz.appendChild(t);
+            var t = document.createElement('span'); t.className = 'auto'; t.textContent = 'auto'; t.title = 'Automatisch verteilt: ca. 2,5 Nastrizze pro Gast über alle Sorten'; anz.appendChild(t);
           }
           d.appendChild(anz);
           elEL.appendChild(d);
         });
-        var summe = E.gaenge.reduce(function (a, g) { return a + g.n; }, 0);
+
+        var summe = E.folge.length;
         var min = E.gaeste * 2, max = E.gaeste * 3;
         var nVegan = E.gaenge.filter(function (g) { return diaet(g.b, g.z.concat(g.f)) === 'vegan'; }).length;
         var nVeg = E.gaenge.filter(function (g) { return diaet(g.b, g.z.concat(g.f)); }).length;
         var pMin = Math.floor(summe / 3), pMax = Math.floor(summe / 2);
         var lage = summe < min ? 'wenig' : 'ok';
         document.getElementById('e-uebersicht').innerHTML = E.gaenge.length ?
-          '<div><b>' + summe + '</b><span>Nastrizze geplant<br>in ' + E.gaenge.length + (E.gaenge.length === 1 ? ' Gang' : ' Gängen') + '</span></div>' +
+          '<div><b>' + summe + '</b><span>Nastrizze geplant<br>aus ' + E.gaenge.length + (E.gaenge.length === 1 ? ' Sorte' : ' Sorten') + '</span></div>' +
           '<div class="' + lage + '"><b>' + (pMin === pMax ? pMax : Math.max(1, pMin) + '–' + pMax) + '</b><span>Personen werden<br>davon satt</span></div>' +
           '<div><b>' + E.gaeste + '</b><span>Gäste eingeplant<br>' + (summe < min ? 'noch ' + (min - summe) + ' zu wenig' : summe > max ? 'sehr üppig' : 'passt') + '</span></div>' : '';
-        if (!E.gaenge.length) { elES.textContent = 'Noch keine Nastrizza in der Abfolge.'; }
-        else elES.textContent = 'Eine Nastrizza ist ein Streifen mit ca. 90 g Teig. Pro Person rechnet man 2–3, verteilt über alle Gänge. Mit „auto“ verteilt die Seite ' + Math.round(E.gaeste * 2.5) + ' Nastrizze (2,5 pro Gast) gleichmäßig; mit + und − legst du einen Gang fest.' +
-          (nVeg ? ' Davon ' + nVeg + ' vegetarische' + (nVegan ? ' (' + nVegan + ' vegan)' : '') + ' Gänge.' : '');
-        document.getElementById('e-ausgabe').hidden = !E.gaenge.length;
+        if (!E.gaenge.length) { elES.textContent = 'Noch keine Sorte eingeplant.'; }
+        else elES.textContent = 'Eine Nastrizza ist ein Streifen mit ca. 90 g Teig, pro Person rechnet man 2–3. Mit „auto“ verteilt die Seite ' + Math.round(E.gaeste * 2.5) + ' Nastrizze (2,5 pro Gast) auf die Sorten; mit + und − legst du eine Sorte fest.' +
+          (nVeg ? ' Davon ' + nVeg + ' vegetarische' + (nVegan ? ' (' + nVegan + ' vegan)' : '') + (nVeg === 1 ? ' Sorte.' : ' Sorten.') : '');
+
+        // Backfolge
+        var box = document.getElementById('e-folge-box');
+        box.hidden = !summe;
+        var zt = zeiten();
+        document.getElementById('e-folge-art').textContent = E.manuell ? '· von dir festgelegt' : '· automatisch abwechselnd';
+        var band = document.getElementById('e-band'); band.innerHTML = '';
+        if (tauschVon >= summe) tauschVon = -1;
+        E.folge.forEach(function (u, k) {
+          var si = sortenIndex(u);
+          var b = document.createElement('button'); b.type = 'button';
+          b.style.background = FARBEN[si % FARBEN.length];
+          b.innerHTML = buchstabe(si) + '<small>' + (k + 1) + '</small>';
+          b.title = (k + 1) + '. ' + gangName(E.gaenge[si]) + ' · ' + uhr(zt[k].von);
+          if (k === tauschVon) b.className = 'gewaehlt';
+          b.onclick = function () {
+            if (tauschVon < 0) { tauschVon = k; zeichneEvent(); }
+            else if (tauschVon === k) { tauschVon = -1; zeichneEvent(); }
+            else { var a = tauschVon; tauschVon = -1; tausche(a, k); }
+          };
+          band.appendChild(b);
+        });
+        var ol = document.getElementById('e-folge'); ol.innerHTML = '';
+        E.folge.forEach(function (u, k) {
+          var si = sortenIndex(u), li = document.createElement('li');
+          li.innerHTML = '<span class="nr">' + (k + 1) + '.</span><span class="zeit">' + uhr(zt[k].von) + '</span><span>' + marke(si) + esc(gangName(E.gaenge[si])) + '</span>';
+          var st = document.createElement('span'); st.className = 'steuer';
+          [['↑', -1], ['↓', 1]].forEach(function (x) {
+            var b = document.createElement('button'); b.type = 'button'; b.textContent = x[0]; b.title = x[1] < 0 ? 'früher' : 'später';
+            b.disabled = (x[1] < 0 && k === 0) || (x[1] > 0 && k === summe - 1);
+            b.onclick = function () { tausche(k, k + x[1]); };
+            st.appendChild(b);
+          });
+          li.appendChild(st); ol.appendChild(li);
+        });
+
+        document.getElementById('e-ausgabe').hidden = !summe;
         document.querySelectorAll('[data-teil]').forEach(function (t) { t.hidden = !E.opt[t.dataset.teil]; });
-        if (E.gaenge.length) plane(summe);
+        sichern();
+        if (summe) plane(summe, zt);
       }
 
-      function plane(summe) {
-        var T = minuten(E.start), BACK = 5;
-        // Ablauf: Gänge nacheinander, je Backgang ca. 5 Minuten inkl. Einschießen
-        var t = T, ablauf = [];
-        E.gaenge.forEach(function (g, i) {
-          var gaenge = Math.ceil(g.n / E.batch), dauer = gaenge * BACK;
-          ablauf.push({ g: g, i: i, von: t, bis: t + dauer, backgaenge: gaenge });
-          t += dauer + (i < E.gaenge.length - 1 ? +E.pause : 0);
+      function plane(summe, zt) {
+        var T = minuten(E.start);
+        var ende = zt.length ? zt[zt.length - 1].bis : T;
+        var html = '<table class="plan-tab"><tr><th>Zeit</th><th>Nastrizza</th></tr>';
+        zt.forEach(function (z, k) {
+          var si = sortenIndex(z.u);
+          html += '<tr><td class="zeit">' + uhr(z.von) + '</td><td>' + (k + 1) + '. ' + marke(si) + esc(gangName(E.gaenge[si])) + '</td></tr>';
         });
-        var ende = t;
-        var html = '<table class="plan-tab"><tr><th>Zeit</th><th>Nastrizza</th><th style="text-align:right">Anzahl</th></tr>';
-        ablauf.forEach(function (a) {
-          html += '<tr><td class="zeit">' + uhr(a.von) + '–' + uhr(a.bis) + '</td><td>' + (a.i + 1) + '. ' + esc(gangName(a.g)) + flagHtml(a.g.b, a.g.z.concat(a.g.f)) + '<small style="display:block;color:var(--muted)">' + esc(gangZusatz(a.g)) + '</small></td><td class="menge">' + a.g.n + '</td></tr>';
-        });
-        html += '</table><p class="hinweis">Gerechnet mit ca. 5 Minuten pro Backgang (3–5 Minuten backen plus Einschießen) und ' + E.batch + ' Nastrizze gleichzeitig auf dem Stein. Ende gegen ' + uhr(ende) + '.</p>';
+        html += '</table><p class="hinweis">Gerechnet mit ca. 5 Minuten pro Backgang (3–5 Minuten backen plus Einschießen), ' + E.batch + (E.batch > 1 ? ' Nastrizze' : ' Nastrizza') + ' gleichzeitig auf dem Stein' + (+E.pauseB ? ' und ' + E.pauseB + ' Minuten Pause danach' : '') + '. Ende gegen ' + uhr(ende) + '.</p>';
         document.getElementById('e-ablauf').innerHTML = html;
 
         // Mengen
@@ -1205,10 +1298,10 @@
         var fz = Object.keys(frM).sort(function (a, b) { return abc(Z[a].n, Z[b].n); }).map(function (z) { return [Z[z].n, gr(frM[z])]; });
         var gz = Object.keys(gewS).sort(function (a, b) { return abc(GW[a].n, GW[b].n); }).map(function (x) { return [GW[x].n, 'nach Geschmack']; });
         document.getElementById('e-mengen').innerHTML =
-          '<p class="hinweis" style="margin-top:0">' + summe + ' Streifen à ca. 90 g Teig, plus 5 % Reserve. Übrige Platten werden Nastrolla. Die Beläge sind Richtwerte pro Streifen hochgerechnet.</p>' +
+          '<p class="hinweis" style="margin-top:0">' + summe + ' Nastrizze à ca. 90 g Teig, plus 5 % Reserve. Übrige Platten werden Nastrolla. Die Beläge sind Richtwerte pro Streifen hochgerechnet.</p>' +
           tabelle('Teig (ca. ' + gr(teig) + ')', teigZeilen) + tabelle('Grundbeläge', bz) + tabelle('Zutaten', zz) + tabelle('Frisch nach dem Backen', fz) + tabelle('Gewürze', gz);
 
-        // Eventplan
+        // Zeitplan
         var ev = [], vor = {};
         if (kurz) {
           ev.push([T - 210, 'Teig ansetzen: kneten und ca. 2 Stunden abgedeckt gehen lassen']);
@@ -1219,13 +1312,11 @@
         if (E.gaenge.some(function (g) { return g.b === 'cashew'; })) ev.push([T - 330, 'Cashews für die Cashew-Creme in Wasser einweichen (mind. 4 Stunden)']);
         ev.push([T - 75, 'Ofen mit Backstein auf höchste Stufe vorheizen (mind. 45–60 Minuten)']);
         E.gaenge.forEach(function (g) { (g.z.concat([g.b])).forEach(function (z) { if (VORBEREITEN[z]) vor[VORBEREITEN[z]] = 1; }); });
-        var auf = ['Beläge vorbereiten und bereitstellen: Grundbeläge anrühren'].concat(Object.keys(vor));
-        ev.push([T - 70, auf.join('; ')]);
-        ev.push([T - 40, 'Ausrollen beginnen: Streifen für die ersten Gänge auf Backpapier legen (abgedeckt hält das bis zu einer Stunde)']);
-        ablauf.forEach(function (a, i) {
-          ev.push([a.von, (i + 1) + '. ' + gangName(a.g) + ': belegen und backen (' + a.backgaenge + (a.backgaenge > 1 ? ' Backgänge' : ' Backgang') + ')']);
-          if (i < ablauf.length - 1 && E.pause > 0) ev.push([a.bis, 'Pause: servieren, nächste Streifen ausrollen und belegen']);
-        });
+        ev.push([T - 70, ['Beläge vorbereiten und alle Sorten griffbereit hinstellen: Grundbeläge anrühren'].concat(Object.keys(vor)).join('; ')]);
+        ev.push([T - 40, 'Ausrollen beginnen: die ersten Streifen auf Backpapier legen (abgedeckt hält das bis zu einer Stunde)']);
+        var erste = E.gaenge[sortenIndex(zt[0].u)];
+        ev.push([T, 'Erste Nastrizza in den Ofen: ' + gangName(erste) + '. Danach laut Backfolge alle ' + (5 + (+E.pauseB)) + ' Minuten die nächste; währenddessen jeweils den nächsten Streifen ausrollen und belegen']);
+        if (zt.length > 1) ev.push([zt[zt.length - 1].von, 'Letzte Nastrizza in den Ofen (Nr. ' + zt.length + ')']);
         ev.push([ende, 'Fertig. Übrige Teigplatten zu Nastrolla aufrollen (Kühlschrank 1–2 Tage oder einfrieren)']);
         ev.sort(function (a, b) { return a[0] - b[0]; });
         document.getElementById('e-event').innerHTML = '<table class="plan-tab"><tbody>' + ev.map(function (e) {
@@ -1233,22 +1324,21 @@
           return '<tr><td class="zeit">' + z + '</td><td>' + esc(e[1]) + '</td></tr>';
         }).join('') + '</tbody></table>';
 
-        // Text zum Kopieren
+        // Daten für PDF und Text
         planDaten = {
-          kopf: E.gaeste + ' Gäste · erste Nastrizza um ' + uhr(T) + ' · Ende gegen ' + uhr(ende) + ' · ' + summe + ' Nastrizze in ' + E.gaenge.length + (E.gaenge.length === 1 ? ' Gang' : ' Gängen'),
+          kopf: E.gaeste + ' Gäste · erste Nastrizza um ' + uhr(T) + ' · Ende gegen ' + uhr(ende) + ' · ' + summe + ' Nastrizze aus ' + E.gaenge.length + (E.gaenge.length === 1 ? ' Sorte' : ' Sorten'),
           teig: E.f === 'kurz' ? 'Teig am selben Tag' : 'Teig am Vortag (Kühlschrank)',
-          gaenge: ablauf.map(function (a) { var d = diaet(a.g.b, a.g.z.concat(a.g.f)); return { zeit: uhr(a.von) + '–' + uhr(a.bis), name: (a.i + 1) + '. ' + gangName(a.g), zusatz: gangZusatz(a.g) + (d ? ' · ' + d : ''), n: a.g.n }; }),
+          sorten: E.gaenge.map(function (g, i) { var d = diaet(g.b, g.z.concat(g.f)); return { b: buchstabe(i), farbe: FARBEN[i % FARBEN.length], name: gangName(g), zusatz: gangZusatz(g) + (d ? ' · ' + d : ''), n: g.n }; }),
+          folge: zt.map(function (z, k) { var si = sortenIndex(z.u); return { zeit: uhr(z.von), nr: k + 1, b: buchstabe(si), farbe: FARBEN[si % FARBEN.length], name: gangName(E.gaenge[si]) }; }),
           einkauf: [['Teig (ca. ' + gr(teig) + ')', teigZeilen], ['Grundbeläge', bz], ['Zutaten', zz], ['Frisch nach dem Backen', fz], ['Gewürze', gz]].filter(function (x) { return x[1].length; }),
           zeit: ev.map(function (e) { return [e[0] <= T - 1440 ? 'Vortag' : uhr(e[0]), e[1]]; })
         };
-        var L = ['NASTRIZZATA · ' + E.gaeste + ' Gäste · Start ' + uhr(T)];
+        var L = ['NASTRIZZATA · ' + E.gaeste + ' Gäste · Start ' + uhr(T), '', 'SORTEN'];
         function flagTxt(g) { var d = diaet(g.b, g.z.concat(g.f)); return d ? ' [' + d + ']' : ''; }
+        E.gaenge.forEach(function (g, i) { L.push(buchstabe(i) + '  ' + gangName(g) + flagTxt(g) + ' – ' + g.n + '× – ' + gangZusatz(g)); });
         if (E.opt.ablauf) {
-          L.push('', 'ABLAUF');
-          ablauf.forEach(function (a) { L.push(uhr(a.von) + '–' + uhr(a.bis) + '  ' + (a.i + 1) + '. ' + gangName(a.g) + flagTxt(a.g) + ' (' + a.g.n + '×) – ' + gangZusatz(a.g)); });
-        } else {
-          L.push('');
-          E.gaenge.forEach(function (g, i) { L.push((i + 1) + '. ' + gangName(g) + flagTxt(g) + ' (' + g.n + '×)'); });
+          L.push('', 'BACKFOLGE (' + E.folge.map(function (u) { return buchstabe(sortenIndex(u)); }).join(' ') + ')');
+          zt.forEach(function (z, k) { var si = sortenIndex(z.u); L.push(uhr(z.von) + '  ' + (k + 1) + '. ' + buchstabe(si) + ' ' + gangName(E.gaenge[si])); });
         }
         if (E.opt.einkauf) {
           L.push('', 'EINKAUFSLISTE');
@@ -1316,8 +1406,32 @@
         absatz('Pizza in strisce. Croccante sempre.', 10.5, AKZ, 'italic');
         y += 1; absatz(planDaten.kopf + ' · ' + planDaten.teig, 10.5, GRAU);
         y += 2;
-        ueberschrift(E.opt.ablauf ? 'Ablaufplan' : 'Die Gänge');
-        planDaten.gaenge.forEach(function (g) { zeile(E.opt.ablauf ? g.zeit : '', g.name, g.n + '×', g.zusatz); });
+        function hex(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+        function kaestchen(b, farbe, x) {
+          var c = hex(farbe); doc.setFillColor(c[0], c[1], c[2]); doc.roundedRect(x, y - 3.6, 5, 4.6, 0.8, 0.8, 'F');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(26, 18, 12); doc.text(b, x + 2.5, y - 0.2, { align: 'center' });
+        }
+        ueberschrift('Sorten');
+        planDaten.sorten.forEach(function (so) {
+          var uz = doc.splitTextToSize(pdfText(so.zusatz), W - 30);
+          platz(6 + uz.length * 4.1);
+          kaestchen(so.b, so.farbe, R);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); farbe(TEXT); doc.text(pdfText(so.name), R + 8, y);
+          doc.text(so.n + '×', R + W, y, { align: 'right' });
+          y += 4.4; doc.setFontSize(9); farbe(GRAU); doc.text(uz, R + 8, y - 0.3); y += uz.length * 4.1 + 1.5;
+        });
+        if (E.opt.ablauf) {
+          ueberschrift('Backfolge');
+          planDaten.folge.forEach(function (f) {
+            platz(6);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(10); farbe(GRAU); doc.text(f.nr + '.', R + 6, y, { align: 'right' });
+            farbe(AKZ); doc.setFont('helvetica', 'bold'); doc.text(f.zeit, R + 9, y);
+            kaestchen(f.b, f.farbe, R + 23);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); farbe(TEXT);
+            doc.text(doc.splitTextToSize(pdfText(f.name), W - 32)[0], R + 31, y);
+            y += 5.8;
+          });
+        }
         if (E.opt.einkauf) {
           ueberschrift('Einkaufsliste');
           planDaten.einkauf.forEach(function (gr) {
