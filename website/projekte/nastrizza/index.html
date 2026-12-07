@@ -556,7 +556,7 @@
         <div data-teil="zeit"><h3>Zeitplan</h3><div id="e-event"></div></div>
         <div class="aktionen">
           <button type="button" class="primaer" id="e-kopie">Plan als Text kopieren</button>
-          <button type="button" id="e-druck">Plan drucken</button>
+          <button type="button" id="e-druck">Plan als PDF</button>
           <button type="button" id="e-leeren">Abfolge leeren</button>
         </div>
         <p id="e-meldung" class="hinweis" aria-live="polite"></p>
@@ -1113,7 +1113,7 @@
       function gr(x) { return x >= 1000 ? (Math.round(x / 100) / 10).toString().replace('.', ',') + ' kg' : x < 10 ? (Math.round(x * 10) / 10).toString().replace('.', ',') + ' g' : Math.round(x) + ' g'; }
       function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-      var planText = '';
+      var planText = '', planDaten = null;
       function zeichneEvent() {
         verteile();
         elEL.innerHTML = '';
@@ -1234,6 +1234,13 @@
         }).join('') + '</tbody></table>';
 
         // Text zum Kopieren
+        planDaten = {
+          kopf: E.gaeste + ' Gäste · erste Nastrizza um ' + uhr(T) + ' · Ende gegen ' + uhr(ende) + ' · ' + summe + ' Nastrizze in ' + E.gaenge.length + (E.gaenge.length === 1 ? ' Gang' : ' Gängen'),
+          teig: E.f === 'kurz' ? 'Teig am selben Tag' : 'Teig am Vortag (Kühlschrank)',
+          gaenge: ablauf.map(function (a) { var d = diaet(a.g.b, a.g.z.concat(a.g.f)); return { zeit: uhr(a.von) + '–' + uhr(a.bis), name: (a.i + 1) + '. ' + gangName(a.g), zusatz: gangZusatz(a.g) + (d ? ' · ' + d : ''), n: a.g.n }; }),
+          einkauf: [['Teig (ca. ' + gr(teig) + ')', teigZeilen], ['Grundbeläge', bz], ['Zutaten', zz], ['Frisch nach dem Backen', fz], ['Gewürze', gz]].filter(function (x) { return x[1].length; }),
+          zeit: ev.map(function (e) { return [e[0] <= T - 1440 ? 'Vortag' : uhr(e[0]), e[1]]; })
+        };
         var L = ['NASTRIZZATA · ' + E.gaeste + ' Gäste · Start ' + uhr(T)];
         function flagTxt(g) { var d = diaet(g.b, g.z.concat(g.f)); return d ? ' [' + d + ']' : ''; }
         if (E.opt.ablauf) {
@@ -1265,9 +1272,86 @@
         if (navigator.clipboard) navigator.clipboard.writeText(planText).then(function () { m.textContent = 'Plan kopiert. Einfach in eine Nachricht einfügen.'; }, function () { m.textContent = 'Kopieren nicht möglich.'; });
         else m.textContent = 'Kopieren wird von diesem Browser nicht unterstützt.';
       });
+      // PDF des Plans (jsPDF liegt auf dieser Seite und wird erst beim Klick geladen)
+      function ladeJsPdf() {
+        return new Promise(function (ok, fehler) {
+          if (window.jspdf) return ok(window.jspdf);
+          var sc = document.createElement('script'); sc.src = 'jspdf.umd.min.js';
+          sc.onload = function () { ok(window.jspdf); }; sc.onerror = fehler;
+          document.head.appendChild(sc);
+        });
+      }
+      function pdfText(t) { return String(t).replace(/[→✓🌱]/g, '').replace(/[^\u0000-ÿ–—’‘“”„•…€]/g, ''); }
+      function erzeugePdf(lib) {
+        var doc = new lib.jsPDF({ unit: 'mm', format: 'a4' });
+        var B = 210, H = 297, R = 18, W = B - 2 * R, y = R;
+        var AKZ = [196, 106, 52], GRAU = [110, 104, 96], TEXT = [30, 28, 26];
+        function platz(h) { if (y + h > H - 16) { doc.addPage(); y = R; } }
+        function farbe(c) { doc.setTextColor(c[0], c[1], c[2]); }
+        function absatz(t, groesse, c, stil, x, breite) {
+          doc.setFont('helvetica', stil || 'normal'); doc.setFontSize(groesse); farbe(c || TEXT);
+          var zeilen = doc.splitTextToSize(pdfText(t), breite || W), h = groesse * 0.42;
+          zeilen.forEach(function (z) { platz(h); doc.text(z, x || R, y); y += h; });
+        }
+        function ueberschrift(t) {
+          y += 4; platz(14);
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(13); farbe(AKZ); doc.text(pdfText(t), R, y);
+          y += 2; doc.setDrawColor(AKZ[0], AKZ[1], AKZ[2]); doc.setLineWidth(0.4); doc.line(R, y, R + W, y); y += 5;
+        }
+        function zeile(links, mitte, rechts, unter) {
+          doc.setFontSize(10.5);
+          var mz = doc.splitTextToSize(pdfText(mitte), W - 32 - 16), uz = unter ? doc.splitTextToSize(pdfText(unter), W - 32 - 16) : [];
+          var h = mz.length * 4.6 + uz.length * 4.1 + 2.2;
+          platz(h);
+          doc.setFont('helvetica', 'bold'); farbe(AKZ); doc.text(pdfText(links), R, y);
+          doc.setFont('helvetica', 'normal'); farbe(TEXT); doc.text(mz, R + 32, y);
+          if (rechts !== '') { doc.text(pdfText(rechts), R + W, y, { align: 'right' }); }
+          var yy = y + mz.length * 4.6;
+          if (uz.length) { doc.setFontSize(9); farbe(GRAU); doc.text(uz, R + 32, yy - 0.6); }
+          y += h;
+          doc.setDrawColor(225, 220, 212); doc.setLineWidth(0.2); doc.line(R, y - 1.6, R + W, y - 1.6); y += 1.2;
+        }
+        // Kopf
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(24); farbe(TEXT); doc.text('Nastrizzata', R, y + 4); y += 11;
+        absatz('Pizza in strisce. Croccante sempre.', 10.5, AKZ, 'italic');
+        y += 1; absatz(planDaten.kopf + ' · ' + planDaten.teig, 10.5, GRAU);
+        y += 2;
+        ueberschrift(E.opt.ablauf ? 'Ablaufplan' : 'Die Gänge');
+        planDaten.gaenge.forEach(function (g) { zeile(E.opt.ablauf ? g.zeit : '', g.name, g.n + '×', g.zusatz); });
+        if (E.opt.einkauf) {
+          ueberschrift('Einkaufsliste');
+          planDaten.einkauf.forEach(function (gr) {
+            y += 1; platz(10);
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(9); farbe(GRAU); doc.text(pdfText(gr[0]).toUpperCase(), R, y); y += 5;
+            gr[1].forEach(function (z) {
+              platz(6); doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); farbe(TEXT);
+              doc.setDrawColor(150, 144, 136); doc.setLineWidth(0.3); doc.rect(R, y - 3.2, 3.4, 3.4);
+              doc.text(pdfText(z[0]), R + 6, y); doc.text(pdfText(z[1]), R + W, y, { align: 'right' }); y += 5.6;
+            });
+          });
+        }
+        if (E.opt.zeit) {
+          ueberschrift('Zeitplan');
+          planDaten.zeit.forEach(function (z) { zeile(z[0], z[1], '', ''); });
+        }
+        // Fußzeile auf jeder Seite
+        var seiten = doc.getNumberOfPages();
+        for (var i = 1; i <= seiten; i++) {
+          doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); farbe(GRAU);
+          doc.text('Rezept & Planer: fruthzeug.de/projekte/nastrizza', R, H - 9);
+          doc.text('Seite ' + i + ' / ' + seiten, R + W, H - 9, { align: 'right' });
+        }
+        return doc;
+      }
       document.getElementById('e-druck').addEventListener('click', function () {
-        document.body.classList.add('nur-plan'); window.print();
-        setTimeout(function () { document.body.classList.remove('nur-plan'); }, 500);
+        var m = document.getElementById('e-meldung');
+        if (!planDaten) return;
+        m.textContent = 'PDF wird erstellt …';
+        ladeJsPdf().then(function (lib) {
+          var doc = erzeugePdf(lib);
+          doc.save('nastrizzata-plan.pdf');
+          m.textContent = 'PDF erstellt: nastrizzata-plan.pdf';
+        }).catch(function () { m.textContent = 'PDF konnte nicht erstellt werden.'; });
       });
       document.getElementById('e-leeren').addEventListener('click', function () { E.gaenge = []; sichern(); zeichneEvent(); });
       zeichneEvent();
