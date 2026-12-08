@@ -319,11 +319,12 @@
           <button type="button" data-a="hefe" aria-pressed="true">Hefeteig</button>
           <button type="button" data-a="sauer" aria-pressed="false">Sauerteig · Nastrizza naturale</button>
         </div>
-        <label for="mehl" id="mehl-label">Teigrechner: Wie viel Mehl?</label>
+        <label for="mehl" id="mehl-label">Teigrechner: Wie viele Nastrizze?</label>
         <div class="eingabe">
-          <input type="range" id="mehl" min="200" max="3000" step="10" value="500">
-          <output id="mehl-wert" for="mehl">500 g</output>
+          <input type="range" id="mehl" min="1" max="40" step="1" value="12">
+          <output id="mehl-wert" for="mehl">12 Nastrizze</output>
         </div>
+        <p class="hinweis" id="personen" style="margin-top:-0.4rem"></p>
         <div class="fuehrung" role="group" aria-label="Teigführung" id="teig-fuehrung">
           <button type="button" data-f="kurz" aria-pressed="true">Heute backen (ca. 3 h)</button>
           <button type="button" data-f="kalt" aria-pressed="false">Morgen backen (Kühlschrank)</button>
@@ -1605,9 +1606,10 @@
       var T = window.NastrizzaTeig;
       function esc2(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
       function rechne() {
-        var m = +mehl.value;
-        wert.textContent = m + ' g';
-        document.getElementById('mehl-label').textContent = art === 'sauer' ? 'Teigrechner: Wie viel Mehl insgesamt (inkl. Mehl im Sauerteig)?' : 'Teigrechner: Wie viel Mehl?';
+        var n = +mehl.value, m = T.mehlFuer(n, art);
+        wert.textContent = n + (n === 1 ? ' Nastrizza' : ' Nastrizze');
+        var pMin = Math.max(1, Math.floor(n / 3)), pMax = Math.max(1, Math.floor(n / 2));
+        document.getElementById('personen').textContent = 'reicht für ca. ' + (pMin === pMax ? pMin : pMin + '–' + pMax) + (pMax === 1 ? ' Person' : ' Personen') + ' (2–3 pro Person)';
         var kn = T.knoepfe(art);
         document.querySelector('#teig-fuehrung [data-f="kurz"]').textContent = kn[0];
         document.querySelector('#teig-fuehrung [data-f="kalt"]').textContent = kn[1];
@@ -1616,15 +1618,12 @@
         }).join('');
         document.getElementById('teig-schritte').innerHTML = T.schritte(art, fuehrung).map(function (x) { return '<li>' + x + '</li>'; }).join('');
         var teig = m * T.faktor(art);
-        var n = Math.floor(teig / 90);
-        var pMin = Math.max(1, Math.floor(n / 3)), pMax = Math.max(1, Math.floor(n / 2));
-        document.getElementById('ergebnis').innerHTML = 'Ergibt ca. ' + Math.round(teig) + ' g Teig, das sind <b style="font-weight:normal;color:var(--text)">etwa ' + n + ' Nastrizze</b> zu je ca. 90 g. Bei 2–3 Streifen pro Person reicht das für ' + (pMin === pMax ? pMin : pMin + '–' + pMax) + ' Personen.';
+        document.getElementById('ergebnis').innerHTML = '<b style="font-weight:normal;color:var(--text)">' + m + ' g Mehl' + (art === 'sauer' ? ' insgesamt (inkl. Mehl im Sauerteig)' : '') + ' → ca. ' + Math.round(teig) + ' g Teig</b> für ' + n + (n === 1 ? ' Nastrizza' : ' Nastrizze') + ' zu je ca. 90 g.';
       }
       document.querySelectorAll('#teig-art button').forEach(function (b) {
         b.addEventListener('click', function () {
           art = b.dataset.a;
           document.querySelectorAll('#teig-art button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-          if (art === 'sauer' && +mehl.value === 500) mehl.value = 1000;
           rechne();
         });
       });
@@ -1634,14 +1633,12 @@
         var d = e.detail, el = document.getElementById('aus-plan');
         el.hidden = false; el.innerHTML = '';
         el.appendChild(document.createTextNode('Deine Nastrizzata braucht ' + d.n + ' Nastrizze = ' + d.mehl + ' g Mehl' + (d.art === 'sauer' ? ' insgesamt (Sauerteig)' : '') + '. '));
-        var a = document.createElement('a'); a.href = '#'; a.textContent = 'Menge übernehmen';
+        var a = document.createElement('a'); a.href = '#'; a.textContent = 'Anzahl übernehmen';
         a.onclick = function (ev) {
           ev.preventDefault();
-          if (d.mehl > +mehl.max) mehl.max = d.mehl;
-          mehl.value = d.mehl;
+          if (d.n > +mehl.max) mehl.max = d.n;
+          mehl.value = d.n;
           var ab = document.querySelector('#teig-art button[data-a="' + d.art + '"]'); if (ab) ab.click();
-          if (d.mehl > +mehl.max) mehl.max = d.mehl;
-          mehl.value = d.mehl;
           var fb = document.querySelector('#teig-fuehrung button[data-f="' + d.f + '"]'); if (fb) fb.click(); else rechne();
           rechne();
         };
