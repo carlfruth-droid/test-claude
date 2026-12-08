@@ -349,6 +349,7 @@
       <ol class="schritte">
         <li>Ofen auf <b>höchste Stufe</b> vorheizen (Ober-/Unterhitze, meist 250–280 °C), den Backstein gleich mit.</li>
         <li>Basis dünn auftragen: <b>Pomodoro</b> (passierte Tomaten mit Salz und Oregano) oder für die weißen Varianten <b>Besciamella</b> bzw. eine der Alternativen unten.</li>
+        <li><b>Gemüse vorbereiten:</b> immer in <b>feine Streifen</b> schneiden oder mit dem <b>Sparschäler hauchdünn</b> abziehen. Kohl, Blumenkohl, weißer Spargel oder Pak Choi nach Belieben vorher kurz blanchieren bzw. vorkochen.</li>
         <li><b>Belegen</b>, gern auch großzügig: Weil der Boden überall gleich dick ist, weicht er nicht durch.
           <div class="zum-konf"><a class="knopf" href="#konfigurator">Belag zusammenstellen &#8595;</a></div></li>
         <li>Mit dem Schieber auf den heißen Backstein und nur <b>3–5 Minuten</b> backen, bis die Ränder goldbraun sind. Der dünne Teig ist schnell durch, also beim ersten Mal zuschauen.</li>
@@ -634,7 +635,7 @@
           'zwiebel|Rote Zwiebel|Ze', 'lauch|Lauch|Ze Er', 'fruehlingszwiebel|Frühlingszwiebeln|Ze', 'fenchel|Fenchel|Er Sa',
           'spinat|Spinat|Er', 'mangold|Mangold|Er', 'brokkoli|Brokkoli|Er', 'kuerbis|Kürbis (Hokkaido)|Er',
           'suesskartoffel|Süßkartoffel|Er', 'kartoffel|Kartoffelscheiben|Er', 'rotebete|Rote Bete|Er', 'radicchio|Radicchio|Er',
-          'spargel|Grüner Spargel|Er', 'erbsen|Erbsen|Er', 'mais|Mais|X']],
+          'spargel|Grüner Spargel|Er', 'erbsen|Erbsen|Er', 'mais|Mais|X', 'weisserspargel|Weißer Spargel (vorgekocht)|Er', 'karotte|Karotte|Er', 'avocado|Avocado|Gr|1', 'spitzkohl|Spitzkohl|Er', 'weisskohl|Weißkohl|Er', 'wirsing|Wirsing|Er', 'blumenkohl|Blumenkohl|Er', 'pakchoi|Pak Choi|Er', 'radieschen|Radieschen|Sa', 'rettich|Rettich|Sa']],
         ['obst', 'Obst & Nüsse', [
           'apfel|Apfel|Ob', 'birne|Birne|Ob', 'feige|Feigen|Ob', 'trauben|Weintrauben|Ob', 'datteln|Datteln|Ob',
           'ananas|Ananas|Ob', 'granatapfel|Granatapfelkerne|Ob|1', 'walnuss|Walnüsse|Nu', 'pinienkerne|Pinienkerne|Nu',
@@ -671,7 +672,7 @@
       var TAG_SPEZ = 'Fi-Ob Fi-W Fi-Wu Fi-Nu Fi-Su Ob-Me Ob-Sa';
       // Einzelne bewährte oder spezielle Paare (überschreiben die Profile)
       var PAAR_GUT = 'crudo-feige crudo-burrata crudo-rucola crudo-birne mortadella-pistazie mortadella-burrata speck-apfel speck-birne ' +
-        'hack-zwiebel hack-paprika hack-jalapeno hack-mais rind-zwiebel rind-paprika rind-rucola rind-grana rind-champignons rind-fruehlingszwiebel salsiccia-fenchel nduja-burrata nduja-honig tonno-mais chorizo-garnelen lachs-dill lachs-kapern gorgonzola-birne ' +
+        'avocado-lachs avocado-garnelen avocado-tonno avocado-feta avocado-pomodorini avocado-jalapeno speck-spitzkohl speck-weisskohl speck-wirsing salsiccia-wirsing rettich-speck radieschen-schnittlauch pakchoi-garnelen pakchoi-haehnchen blumenkohl-bergkaese karotte-caprino hack-zwiebel hack-paprika hack-jalapeno hack-mais rind-zwiebel rind-paprika rind-rucola rind-grana rind-champignons rind-fruehlingszwiebel salsiccia-fenchel nduja-burrata nduja-honig tonno-mais chorizo-garnelen lachs-dill lachs-kapern gorgonzola-birne ' +
         'caprino-rotebete feige-walnuss kuerbis-salbei kartoffel-rosmarin pomodorini-basilikum mozzarella-basilikum burrata-pomodorini ' +
         'zucchine-minze erbsen-minze erbsen-cotto spargel-crudo radicchio-gorgonzola birne-walnuss feta-minze haehnchen-paprika ' +
         'garnelen-zucchine fenchel-apfel fenchel-tonno feta-oliven tonno-zwiebel sardellen-kapern';
@@ -1036,7 +1037,7 @@
       // Richtwerte in Gramm pro Streifen (ca. 90 g Teig, 30–35 cm)
       var MENGE_BASIS = { pomodoro: 35, besciamella: 35, creme: 30, ricotta: 30, frischkaese: 25, pesto: 15, olio: 6 };
       function mengeBasis(b) { return MENGE_BASIS[bw(b)]; }
-      var MENGE_EXTRA = { grana: 10, pecorino: 10, sardellen: 8, kapern: 8, oliven: 15, jalapeno: 10, peperoni: 12, sonnentomate: 15,
+      var MENGE_EXTRA = { radieschen: 20, rettich: 20, karotte: 25, grana: 10, pecorino: 10, sardellen: 8, kapern: 8, oliven: 15, jalapeno: 10, peperoni: 12, sonnentomate: 15,
         zwiebel: 20, fruehlingszwiebel: 10, granatapfel: 10, datteln: 15, crudo: 20, mortadella: 20, lachs: 20, hack: 30,
         rucola: 8, basilikum: 2, petersilie: 2, minze: 2, dill: 2, schnittlauch: 2, kresse: 3, honig: 6, balsamico: 5 };
       var MENGE_GRUPPE = { kaese: 30, fleisch: 25, gemuese: 35, obst: 25, frisch: 3 };
@@ -1055,15 +1056,25 @@
         rind: 'Rindfleisch in dünne Streifen schneiden und kurz scharf anbraten',
         haehnchen: 'Hähnchen klein zupfen',
         salsiccia: 'Salsiccia aus der Haut drücken und in kleine Stücke zupfen',
-        kartoffel: 'Kartoffeln hauchdünn hobeln',
+        kartoffel: 'Kartoffeln mit dem Sparschäler oder Hobel hauchdünn schneiden',
         suesskartoffel: 'Süßkartoffel hauchdünn hobeln',
         kuerbis: 'Kürbis hauchdünn hobeln',
         rotebete: 'Rote Bete dünn hobeln',
-        zucchine: 'Zucchini in dünne Scheiben schneiden',
+        zucchine: 'Zucchini mit dem Sparschäler in hauchdünne Streifen ziehen',
         aubergine: 'Aubergine in dünne Scheiben schneiden',
         champignons: 'Champignons in Scheiben schneiden',
         brokkoli: 'Brokkoli in kleine Röschen teilen und kurz blanchieren',
-        spargel: 'Spargel schräg in dünne Stücke schneiden'
+        spargel: 'Grünen Spargel mit dem Sparschäler in hauchdünne Streifen ziehen',
+        weisserspargel: 'Weißen Spargel schälen, kurz vorkochen und mit dem Sparschäler in hauchdünne Streifen ziehen',
+        karotte: 'Karotten mit dem Sparschäler in hauchdünne Streifen ziehen',
+        avocado: 'Avocado erst kurz vor dem Servieren in dünne Scheiben schneiden (kommt nach dem Backen drauf)',
+        spitzkohl: 'Spitzkohl in feine Streifen schneiden, nach Belieben kurz blanchieren',
+        weisskohl: 'Weißkohl in feine Streifen schneiden, nach Belieben kurz blanchieren',
+        wirsing: 'Wirsing in feine Streifen schneiden, nach Belieben kurz blanchieren',
+        blumenkohl: 'Blumenkohl hauchdünn hobeln, nach Belieben kurz vorkochen',
+        pakchoi: 'Pak Choi in feine Streifen schneiden, nach Belieben kurz blanchieren',
+        radieschen: 'Radieschen hauchdünn hobeln',
+        rettich: 'Rettich mit dem Sparschäler hauchdünn abziehen'
       };
 
       var ev = speicher('nastrizzata') || {};
