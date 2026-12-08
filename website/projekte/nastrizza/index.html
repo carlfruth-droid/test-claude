@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nastrizza &amp; Nastrolla – ein Teig, zwei Ideen</title>
-  <meta name="description" content="Nastrizza – Pizza in Streifen, hauchdünn und knusprig. Teig mit 57,5 % Hydration und etwas Olivenöl, mit der Nudelmaschine ausgerollt, belegt mit allem, was der Kühlschrank hergibt. Dazu Nastrolla: übrige Platten gefüllt aufgerollt. Rezept und Anleitung zum Nachmachen.">
+  <meta name="description" content="Nastrizza – Pizza in Streifen, hauchdünn und knusprig. Hefeteig mit 57,5 % Hydration oder Sauerteig (Nastrizza naturale), mit der Nudelmaschine ausgerollt, belegt mit allem, was der Kühlschrank hergibt. Dazu Nastrolla: übrige Platten gefüllt aufgerollt. Rezept und Anleitung zum Nachmachen.">
   <meta name="theme-color" content="#141210">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Nastrizza – Pizza in Streifen. Croccante sempre.">
@@ -285,41 +285,37 @@
 
     <section id="teig">
       <details>
-      <summary><h2><span class="nr">1</span>Der Teig: 57,5 % Hydration</h2></summary>
+      <summary><h2><span class="nr">1</span>Der Teig: Hefe oder Sauerteig</h2></summary>
       <p>
         Ein ganz normaler Pizzateig: Auf 100 g Mehl kommen 57,5 g Wasser und 2,5 g Olivenöl. Mit dieser eher festen
         Hydration lässt sich der Teig problemlos durch die Nudelmaschine drehen, ohne zu kleben.
       </p>
+      <p>
+        Oder als <b style="font-weight:normal;color:var(--accent)">Nastrizza naturale</b> mit aktivem Sauerteig, direkt am selben Tag
+        oder mit kalter Gare über Nacht. Beim Sauerteig gehen die Streifen erst nach dem Ausrollen (Stückgare).
+      </p>
 
       <div class="karte rechner" style="margin-top:1.2rem">
-        <label for="mehl">Teigrechner: Wie viel Mehl?</label>
+        <div class="fuehrung" role="group" aria-label="Teigart" id="teig-art">
+          <button type="button" data-a="hefe" aria-pressed="true">Hefeteig</button>
+          <button type="button" data-a="sauer" aria-pressed="false">Sauerteig · Nastrizza naturale</button>
+        </div>
+        <label for="mehl" id="mehl-label">Teigrechner: Wie viel Mehl?</label>
         <div class="eingabe">
           <input type="range" id="mehl" min="200" max="3000" step="10" value="500">
           <output id="mehl-wert" for="mehl">500 g</output>
         </div>
-        <div class="fuehrung" role="group" aria-label="Teigführung">
+        <div class="fuehrung" role="group" aria-label="Teigführung" id="teig-fuehrung">
           <button type="button" data-f="kurz" aria-pressed="true">Heute backen (ca. 3 h)</button>
           <button type="button" data-f="kalt" aria-pressed="false">Morgen backen (Kühlschrank)</button>
         </div>
-        <table>
-          <tbody>
-            <tr><td>Mehl<small>Pizzamehl Tipo 00 oder Weizenmehl Type 550</small></td><td class="menge" id="m-mehl"></td></tr>
-            <tr><td>Wasser (57,5 %)<small>lauwarm für heute, kalt für die Kühlschrankführung</small></td><td class="menge" id="m-wasser"></td></tr>
-            <tr><td>Salz (2,5 %)</td><td class="menge" id="m-salz"></td></tr>
-            <tr><td>Olivenöl (2,5 %)</td><td class="menge" id="m-oel"></td></tr>
-            <tr><td>Hefe<small id="hefe-info"></small></td><td class="menge" id="m-hefe"></td></tr>
-          </tbody>
-        </table>
+        <table><tbody id="teig-tab"></tbody></table>
         <p class="hinweis" id="ergebnis"></p>
         <p class="hinweis" id="aus-plan" hidden></p>
       </div>
 
       <h3>So geht der Teig</h3>
-      <ol class="schritte">
-        <li>Hefe im Wasser auflösen, mit dem Mehl verrühren. Salz und Olivenöl erst danach dazugeben.</li>
-        <li>Etwa <b>8–10 Minuten kneten</b> (Maschine oder Hand), bis der Teig glatt und geschmeidig ist.</li>
-        <li id="schritt-gare"></li>
-      </ol>
+      <ol class="schritte" id="teig-schritte"></ol>
       </details>
     </section>
 
@@ -339,6 +335,8 @@
         <li>Klebt der Teig, zwischendurch dünn mit Mehl oder Hartweizengrieß bestäuben.</li>
         <li>Erst jetzt, beim Ausrollen, die Bahn in <b>Streifen von 30–35 cm</b> abtrennen, so lang, wie Schieber und Backstein es hergeben. Ein Streifen wiegt ca. 90 g.</li>
       </ol>
+      <p class="hinweis"><b style="font-weight:normal;color:var(--accent)">Sauerteig (naturale):</b> Nach dem Walzen und Schneiden kommen die Streifen abgedeckt in die Stückgare bei 26–28 °C:
+        direkt geführt 60–90 Minuten, übernacht-Teig (kalt gewalzt) 90–120 Minuten. Erst danach belegen und backen.</p>
       <h3>Auch super für Calzone</h3>
       <p>Für Calzone die Bahn einfach doppelt so lang lassen, also etwa <b>70 cm</b>. Eine Hälfte belegen, die andere darüberklappen und die Ränder andrücken.</p>
       <p class="hinweis">Keine Nudelmaschine? Dann mit dem Nudelholz so dünn wie möglich ausrollen. Es dauert länger, funktioniert aber auch.</p>
@@ -540,7 +538,11 @@
           <label>Nastrizze gleichzeitig auf dem Stein<select id="e-batch"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
           <label>Extra-Pause nach jedem Backgang<select id="e-pause"><option value="0" selected>keine</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option></select></label>
         </div>
-        <div class="fuehrung" role="group" aria-label="Teigführung" style="margin-top:0.8rem">
+        <div class="fuehrung" role="group" aria-label="Teigart" style="margin-top:0.8rem">
+          <button type="button" data-ea="hefe" aria-pressed="true">Hefeteig</button>
+          <button type="button" data-ea="sauer" aria-pressed="false">Sauerteig (naturale)</button>
+        </div>
+        <div class="fuehrung" role="group" aria-label="Teigführung" style="margin-top:0.4rem">
           <button type="button" data-ef="kurz" aria-pressed="true">Teig am selben Tag</button>
           <button type="button" data-ef="kalt" aria-pressed="false">Teig am Vortag (Kühlschrank)</button>
         </div>
@@ -1066,7 +1068,7 @@
 
       var ev = speicher('nastrizzata') || {};
       var E = { opt: ev.opt || { ablauf: true, einkauf: false, zeit: false }, gaeste: ev.gaeste || 6, start: ev.start || '19:00', batch: ev.batch || 1,
-        pauseB: ev.pauseB || 0, f: ev.f || 'kurz',
+        pauseB: ev.pauseB || 0, f: ev.f || 'kurz', art: ev.art === 'sauer' ? 'sauer' : 'hefe',
         gaenge: Array.isArray(ev.gaenge) ? ev.gaenge.filter(function (g) { return g && BT[bw(g.b)]; }) : [],
         folge: Array.isArray(ev.folge) ? ev.folge : [], manuell: !!ev.manuell };
       var uidZaehler = 0;
@@ -1156,6 +1158,16 @@
           zeichneEvent();
         });
       });
+      function teigKnoepfe() {
+        document.querySelectorAll('[data-ea]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.ea === E.art ? 'true' : 'false'); });
+        var lab = E.art === 'sauer' ? ['Sauerteig direkt (selber Tag)', 'Sauerteig übernacht (Kühlschrank)'] : ['Teig am selben Tag', 'Teig am Vortag (Kühlschrank)'];
+        document.querySelector('[data-ef="kurz"]').textContent = lab[0];
+        document.querySelector('[data-ef="kalt"]').textContent = lab[1];
+      }
+      document.querySelectorAll('[data-ea]').forEach(function (b) {
+        b.addEventListener('click', function () { E.art = b.dataset.ea; sichern(); teigKnoepfe(); zeichneEvent(); });
+      });
+      teigKnoepfe();
       document.getElementById('e-abwechselnd').addEventListener('click', function () { E.manuell = false; sichern(); zeichneEvent(); });
       document.getElementById('e-block').addEventListener('click', function () { E.folge = amStueck(); E.manuell = true; sichern(); zeichneEvent(); });
 
@@ -1164,13 +1176,64 @@
       function gr(x) { return x >= 1000 ? (Math.round(x / 100) / 10).toString().replace('.', ',') + ' kg' : x < 10 ? (Math.round(x * 10) / 10).toString().replace('.', ',') + ' g' : Math.round(x) + ' g'; }
       function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-      // Eine Teigformel für Teigrechner (1), Nastrizzata (9), Text und PDF:
-      // 100 Mehl + 57,5 Wasser + 2,5 Salz + 2,5 Olivenöl = 162,5; 90 g Teig pro Nastrizza
-      var TEIG_FAKTOR = 1.625;
-      function mehlFuer(n) { return Math.ceil(n * 90 / TEIG_FAKTOR / 10) * 10; }
-      function teigZeilenFuer(m, kurz) {
-        return [['Mehl (Tipo 00 / Type 550)', gr(m)], ['Wasser', Math.round(m * 0.575) + ' g'], ['Salz', gr(m * 0.025)], ['Olivenöl', gr(m * 0.025)],
-          ['Hefe', kurz ? gr(m * 0.014) + ' frisch oder ' + gr(m * 0.005) + ' trocken' : gr(m * 0.002) + ' frisch oder ' + gr(m * 0.0008) + ' trocken']];
+      // Eine Teigformel für Teigrechner (1), Nastrizzata (9), Text und PDF; 90 g Teig pro Nastrizza
+      // Hefe: 100 Mehl + 57,5 Wasser + 2,5 Salz + 2,5 Olivenöl = 162,5
+      // Sauerteig (naturale), pro 1000 g Gesamtmehl: direkt 900 Mehl + 200 Sauerteig + 460 Wasser + 22 Salz + 30 Öl = 1612
+      //                                              übernacht 925 + 150 + 485 + 22 + 30 = 1612
+      function g1(x) { return x < 10 ? (Math.round(x * 10) / 10).toString().replace('.', ',') + ' g' : Math.round(x) + ' g'; }
+      var NastrizzaTeig = window.NastrizzaTeig = {
+        faktor: function (art) { return art === 'sauer' ? 1.612 : 1.625; },
+        mehlFuer: function (n, art) { return Math.ceil(n * 90 / this.faktor(art) / 10) * 10; },
+        // Zeilen: [Bezeichnung, Hinweis, Menge]
+        zeilen: function (m, art, f) {
+          var kalt = f === 'kalt';
+          if (art === 'sauer') {
+            var k = m / 1000, R = kalt ? { mehl: 925, st: 150, w: 485 } : { mehl: 900, st: 200, w: 460 };
+            return [
+              ['Weizenmehl (Tipo 00 / Type 550)', '', g1(R.mehl * k)],
+              ['Aktiver Sauerteig (100 %)', g1(R.st / 2 * k) + ' Mehl + ' + g1(R.st / 2 * k) + ' Wasser', g1(R.st * k)],
+              [kalt ? 'Kaltes Wasser (8–10 °C)' : 'Wasser (20–22 °C)', '', g1(R.w * k)],
+              ['Meersalz (fein)', '', g1(22 * k)],
+              ['Natives Olivenöl extra', '', g1(30 * k)]
+            ];
+          }
+          return [
+            ['Mehl', 'Pizzamehl Tipo 00 oder Weizenmehl Type 550', g1(m)],
+            ['Wasser (57,5 %)', kalt ? 'kalt' : 'lauwarm', Math.round(m * 0.575) + ' g'],
+            ['Salz (2,5 %)', '', g1(m * 0.025)],
+            ['Olivenöl (2,5 %)', '', g1(m * 0.025)],
+            ['Hefe', kalt ? 'oder ' + g1(m * 0.0008) + ' Trockenhefe. Eine Messerspitze reicht.' : 'oder ' + g1(m * 0.005) + ' Trockenhefe', (kalt ? g1(m * 0.002) : g1(m * 0.014)) + ' frisch']
+          ];
+        },
+        name: function (art, f) {
+          if (art === 'sauer') return f === 'kalt' ? 'Sauerteig übernacht (kalte Gare)' : 'Sauerteig direkt (selber Tag)';
+          return f === 'kalt' ? 'Hefeteig am Vortag (Kühlschrank)' : 'Hefeteig am selben Tag';
+        },
+        knoepfe: function (art) {
+          return art === 'sauer' ? ['Direkt (selber Tag)', 'Übernacht (Kühlschrank)'] : ['Heute backen (ca. 3 h)', 'Morgen backen (Kühlschrank)'];
+        },
+        schritte: function (art, f) {
+          if (art === 'sauer' && f === 'kalt') return [
+            'Mehl, Sauerteig, kaltes Wasser (8–10 °C) und Salz <b>8 Minuten kalt kneten</b>, dann das Olivenöl in <b>2 Minuten</b> einkneten. Zieltemperatur des Teigs: <b>höchstens 20–21 °C</b>.',
+            'Abgedeckt <b>16–24 Stunden in den Kühlschrank</b> (4–6 °C).',
+            'Direkt <b>kalt durch die Nudelmaschine</b> walzen und in Streifen schneiden (Abschnitt 2).',
+            '<b>Stückgare 90–120 Minuten</b> bei 26–28 °C, abgedeckt.',
+            'Belegen und backen.'];
+          if (art === 'sauer') return [
+            'Mehl, Sauerteig, Wasser (20–22 °C) und Salz <b>8 Minuten kneten</b>, dann das Olivenöl in <b>2 Minuten</b> einkneten. Zieltemperatur des Teigs: <b>24–25 °C</b>.',
+            '<b>30–45 Minuten</b> Teigruhe, abgedeckt.',
+            'Durch die Nudelmaschine walzen und in Streifen schneiden (Abschnitt 2).',
+            '<b>Stückgare 60–90 Minuten</b> bei 26–28 °C, abgedeckt.',
+            'Belegen und backen.'];
+          return [
+            'Hefe im Wasser auflösen, mit dem Mehl verrühren. Salz und Olivenöl erst danach dazugeben.',
+            'Etwa <b>8–10 Minuten kneten</b> (Maschine oder Hand), bis der Teig glatt und geschmeidig ist.',
+            f === 'kalt' ? 'Kurz bei Raumtemperatur anspringen lassen (ca. 1 Stunde), dann abgedeckt <b>12–24 Stunden in den Kühlschrank</b>. Eine Stunde vor dem Ausrollen herausnehmen.'
+                         : 'Abgedeckt <b>ca. 2 Stunden</b> bei Raumtemperatur gehen lassen, bis er sichtbar aufgegangen ist.'];
+        }
+      };
+      function teigZeilenFuer(m, art, f) {
+        return NastrizzaTeig.zeilen(m, art, f).map(function (z) { return [z[0] + (z[1] && art === 'sauer' ? ' (' + z[1] + ')' : ''), z[2]]; });
       }
 
       // Zeiten der einzelnen Nastrizze: je Backgang ca. 5 Minuten, E.batch Stück gleichzeitig
@@ -1289,10 +1352,10 @@
         document.getElementById('e-ablauf').innerHTML = html;
 
         // Mengen
-        var mehl = mehlFuer(summe), teig = mehl * TEIG_FAKTOR;
-        var kurz = E.f === 'kurz';
-        var teigZeilen = teigZeilenFuer(mehl, kurz);
-        window.dispatchEvent(new CustomEvent('nastrizzata-mehl', { detail: { mehl: mehl, n: summe, f: E.f } }));
+        var mehl = NastrizzaTeig.mehlFuer(summe, E.art), teig = mehl * NastrizzaTeig.faktor(E.art);
+        var kurz = E.f === 'kurz', sauer = E.art === 'sauer';
+        var teigZeilen = teigZeilenFuer(mehl, E.art, E.f);
+        window.dispatchEvent(new CustomEvent('nastrizzata-mehl', { detail: { mehl: mehl, n: summe, f: E.f, art: E.art } }));
         var basisM = {}, zutM = {}, gewS = {}, frM = {};
         E.gaenge.forEach(function (g) {
           basisM[g.b] = (basisM[g.b] || 0) + mengeBasis(g.b) * g.n;
@@ -1309,12 +1372,20 @@
         var fz = Object.keys(frM).sort(function (a, b) { return abc(Z[a].n, Z[b].n); }).map(function (z) { return [Z[z].n, gr(frM[z])]; });
         var gz = Object.keys(gewS).sort(function (a, b) { return abc(GW[a].n, GW[b].n); }).map(function (x) { return [GW[x].n, 'nach Geschmack']; });
         document.getElementById('e-mengen').innerHTML =
-          '<p class="hinweis" style="margin-top:0">' + summe + ' Nastrizze à ca. 90 g Teig, gleiche Formel wie der Teigrechner in Abschnitt 1. Übrige Platten werden Nastrolla. Die Beläge sind Richtwerte pro Streifen hochgerechnet.</p>' +
+          '<p class="hinweis" style="margin-top:0">' + summe + ' Nastrizze à ca. 90 g Teig (' + NastrizzaTeig.name(E.art, E.f) + '), gleiche Formel wie der Teigrechner in Abschnitt 1. Übrige Platten werden Nastrolla. Die Beläge sind Richtwerte pro Streifen hochgerechnet.</p>' +
           tabelle('Teig (ca. ' + gr(teig) + ')', teigZeilen) + tabelle('Grundbeläge', bz) + tabelle('Zutaten', zz) + tabelle('Frisch nach dem Backen', fz) + tabelle('Gewürze', gz);
 
         // Zeitplan
         var ev = [], vor = {};
-        if (kurz) {
+        if (sauer && kurz) {
+          ev.push([T - 520, 'Sauerteig auffrischen, damit er beim Kneten aktiv ist (je nach Sauerteig meist 4–8 Stunden vorher)']);
+          ev.push([T - 165, 'Teig kneten: 8 Minuten kneten, 2 Minuten Olivenöl einkneten (Ziel 24–25 °C), dann 30–45 Minuten Teigruhe']);
+          ev.push([T - 110, 'Walzen und schneiden beginnen; die Streifen abgedeckt bei 26–28 °C 60–90 Minuten gehen lassen. Spätere Streifen entsprechend später walzen, damit jede Nastrizza ihre Stückgare bekommt']);
+        } else if (sauer) {
+          ev.push([T - 1441, 'Am Vortag: Sauerteig auffrischen, damit er beim Kneten aktiv ist (je nach Sauerteig meist 4–8 Stunden vorher)']);
+          ev.push([T - 1440, 'Am Vortag (16–24 Stunden vorher): Teig mit kaltem Wasser 8 Minuten kalt kneten, 2 Minuten Olivenöl einkneten (max. 20–21 °C), ab in den Kühlschrank (4–6 °C)']);
+          ev.push([T - 125, 'Teig direkt kalt aus dem Kühlschrank walzen und schneiden; die Streifen abgedeckt bei 26–28 °C 90–120 Minuten gehen lassen. Spätere Streifen entsprechend später walzen']);
+        } else if (kurz) {
           ev.push([T - 210, 'Teig ansetzen: kneten und ca. 2 Stunden abgedeckt gehen lassen']);
         } else {
           ev.push([T - 1440, 'Am Vortag (12–24 Stunden vorher): Teig kneten, 1 Stunde anspringen lassen, dann ab in den Kühlschrank']);
@@ -1324,9 +1395,9 @@
         ev.push([T - 75, 'Ofen mit Backstein auf höchste Stufe vorheizen (mind. 45–60 Minuten)']);
         E.gaenge.forEach(function (g) { (g.z.concat([g.b])).forEach(function (z) { if (VORBEREITEN[z]) vor[VORBEREITEN[z]] = 1; }); });
         ev.push([T - 70, ['Beläge vorbereiten und alle Sorten griffbereit hinstellen: Grundbeläge anrühren'].concat(Object.keys(vor)).join('; ')]);
-        ev.push([T - 40, 'Ausrollen beginnen: die ersten Streifen auf Backpapier legen (abgedeckt hält das bis zu einer Stunde)']);
+        if (!sauer) ev.push([T - 40, 'Ausrollen beginnen: die ersten Streifen auf Backpapier legen (abgedeckt hält das bis zu einer Stunde)']);
         var erste = E.gaenge[sortenIndex(zt[0].u)];
-        ev.push([T, 'Erste Nastrizza in den Ofen: ' + gangName(erste) + '. Danach laut Backfolge alle ' + (5 + (+E.pauseB)) + ' Minuten die nächste; währenddessen jeweils den nächsten Streifen ausrollen und belegen']);
+        ev.push([T, 'Erste Nastrizza in den Ofen: ' + gangName(erste) + '. Danach laut Backfolge alle ' + (5 + (+E.pauseB)) + ' Minuten die nächste; währenddessen jeweils ' + (sauer ? 'den nächsten gegangenen Streifen belegen' : 'den nächsten Streifen ausrollen und belegen')]);
         if (zt.length > 1) ev.push([zt[zt.length - 1].von, 'Letzte Nastrizza in den Ofen (Nr. ' + zt.length + ')']);
         ev.push([ende, 'Fertig. Übrige Teigplatten zu Nastrolla aufrollen (Kühlschrank 1–2 Tage oder einfrieren)']);
         ev.sort(function (a, b) { return a[0] - b[0]; });
@@ -1338,13 +1409,13 @@
         // Daten für PDF und Text
         planDaten = {
           kopf: E.gaeste + ' Gäste · erste Nastrizza um ' + uhr(T) + ' · Ende gegen ' + uhr(ende) + ' · ' + summe + ' Nastrizze aus ' + E.gaenge.length + (E.gaenge.length === 1 ? ' Sorte' : ' Sorten'),
-          teig: E.f === 'kurz' ? 'Teig am selben Tag' : 'Teig am Vortag (Kühlschrank)',
+          teig: NastrizzaTeig.name(E.art, E.f),
           sorten: E.gaenge.map(function (g, i) { var d = diaet(g.b, g.z.concat(g.f)); return { b: buchstabe(i), farbe: FARBEN[i % FARBEN.length], name: gangName(g), zusatz: gangZusatz(g) + (d ? ' · ' + d : ''), n: g.n }; }),
           folge: zt.map(function (z, k) { var si = sortenIndex(z.u); return { zeit: uhr(z.von), nr: k + 1, b: buchstabe(si), farbe: FARBEN[si % FARBEN.length], name: gangName(E.gaenge[si]) }; }),
           einkauf: [['Teig (ca. ' + gr(teig) + ')', teigZeilen], ['Grundbeläge', bz], ['Zutaten', zz], ['Frisch nach dem Backen', fz], ['Gewürze', gz]].filter(function (x) { return x[1].length; }),
           zeit: ev.map(function (e) { return [e[0] <= T - 1440 ? 'Vortag' : uhr(e[0]), e[1]]; })
         };
-        var L = ['NASTRIZZATA · ' + E.gaeste + ' Gäste · Start ' + uhr(T), '', 'SORTEN'];
+        var L = ['NASTRIZZATA · ' + E.gaeste + ' Gäste · Start ' + uhr(T) + ' · ' + NastrizzaTeig.name(E.art, E.f), '', 'SORTEN'];
         function flagTxt(g) { var d = diaet(g.b, g.z.concat(g.f)); return d ? ' [' + d + ']' : ''; }
         E.gaenge.forEach(function (g, i) { L.push(buchstabe(i) + '  ' + gangName(g) + flagTxt(g) + ' – ' + g.n + '× – ' + gangZusatz(g)); });
         if (E.opt.ablauf) {
@@ -1500,48 +1571,56 @@
     (function () {
       var mehl = document.getElementById('mehl');
       var wert = document.getElementById('mehl-wert');
-      var fuehrung = 'kurz';
-      function g(x) { return x < 10 ? (Math.round(x * 10) / 10).toString().replace('.', ',') + ' g' : Math.round(x) + ' g'; }
+      var fuehrung = 'kurz', art = 'hefe';
+      var T = window.NastrizzaTeig;
+      function esc2(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
       function rechne() {
         var m = +mehl.value;
         wert.textContent = m + ' g';
-        document.getElementById('m-mehl').textContent = m + ' g';
-        document.getElementById('m-wasser').textContent = Math.round(m * 0.575) + ' g';
-        document.getElementById('m-oel').textContent = g(m * 0.025);
-        document.getElementById('m-salz').textContent = g(m * 0.025);
-        var kurz = fuehrung === 'kurz';
-        document.getElementById('m-hefe').textContent = kurz ? g(m * 0.014) + ' frisch' : g(m * 0.002) + ' frisch';
-        document.getElementById('hefe-info').textContent = kurz
-          ? 'oder ' + g(m * 0.005) + ' Trockenhefe'
-          : 'oder ' + g(m * 0.0008) + ' Trockenhefe. Eine Messerspitze reicht.';
-        document.getElementById('schritt-gare').innerHTML = kurz
-          ? 'Abgedeckt <b>ca. 2 Stunden</b> bei Raumtemperatur gehen lassen, bis er sichtbar aufgegangen ist.'
-          : 'Kurz bei Raumtemperatur anspringen lassen (ca. 1 Stunde), dann abgedeckt <b>12–24 Stunden in den Kühlschrank</b>. Eine Stunde vor dem Ausrollen herausnehmen.';
-        var teig = m * 1.625;
+        document.getElementById('mehl-label').textContent = art === 'sauer' ? 'Teigrechner: Wie viel Mehl insgesamt (inkl. Mehl im Sauerteig)?' : 'Teigrechner: Wie viel Mehl?';
+        var kn = T.knoepfe(art);
+        document.querySelector('#teig-fuehrung [data-f="kurz"]').textContent = kn[0];
+        document.querySelector('#teig-fuehrung [data-f="kalt"]').textContent = kn[1];
+        document.getElementById('teig-tab').innerHTML = T.zeilen(m, art, fuehrung).map(function (z) {
+          return '<tr><td>' + esc2(z[0]) + (z[1] ? '<small>' + esc2(z[1]) + '</small>' : '') + '</td><td class="menge">' + esc2(z[2]) + '</td></tr>';
+        }).join('');
+        document.getElementById('teig-schritte').innerHTML = T.schritte(art, fuehrung).map(function (x) { return '<li>' + x + '</li>'; }).join('');
+        var teig = m * T.faktor(art);
         var n = Math.floor(teig / 90);
         var pMin = Math.max(1, Math.floor(n / 3)), pMax = Math.max(1, Math.floor(n / 2));
         document.getElementById('ergebnis').innerHTML = 'Ergibt ca. ' + Math.round(teig) + ' g Teig, das sind <b style="font-weight:normal;color:var(--text)">etwa ' + n + ' Nastrizze</b> zu je ca. 90 g. Bei 2–3 Streifen pro Person reicht das für ' + (pMin === pMax ? pMin : pMin + '–' + pMax) + ' Personen.';
       }
+      document.querySelectorAll('#teig-art button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          art = b.dataset.a;
+          document.querySelectorAll('#teig-art button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          if (art === 'sauer' && +mehl.value === 500) mehl.value = 1000;
+          rechne();
+        });
+      });
       mehl.addEventListener('input', rechne);
       // Menge aus der Nastrizzata (Abschnitt 9) übernehmen
       window.addEventListener('nastrizzata-mehl', function (e) {
         var d = e.detail, el = document.getElementById('aus-plan');
         el.hidden = false; el.innerHTML = '';
-        el.appendChild(document.createTextNode('Deine Nastrizzata braucht ' + d.n + ' Nastrizze = ' + d.mehl + ' g Mehl. '));
+        el.appendChild(document.createTextNode('Deine Nastrizzata braucht ' + d.n + ' Nastrizze = ' + d.mehl + ' g Mehl' + (d.art === 'sauer' ? ' insgesamt (Sauerteig)' : '') + '. '));
         var a = document.createElement('a'); a.href = '#'; a.textContent = 'Menge übernehmen';
         a.onclick = function (ev) {
           ev.preventDefault();
           if (d.mehl > +mehl.max) mehl.max = d.mehl;
           mehl.value = d.mehl;
-          var fb = document.querySelector('#teig .fuehrung button[data-f="' + d.f + '"]'); if (fb) fb.click(); else rechne();
+          var ab = document.querySelector('#teig-art button[data-a="' + d.art + '"]'); if (ab) ab.click();
+          if (d.mehl > +mehl.max) mehl.max = d.mehl;
+          mehl.value = d.mehl;
+          var fb = document.querySelector('#teig-fuehrung button[data-f="' + d.f + '"]'); if (fb) fb.click(); else rechne();
           rechne();
         };
         el.appendChild(a);
       });
-      document.querySelectorAll('#teig .fuehrung button').forEach(function (b) {
+      document.querySelectorAll('#teig-fuehrung button').forEach(function (b) {
         b.addEventListener('click', function () {
           fuehrung = b.dataset.f;
-          document.querySelectorAll('#teig .fuehrung button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          document.querySelectorAll('#teig-fuehrung button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
           rechne();
         });
       });
