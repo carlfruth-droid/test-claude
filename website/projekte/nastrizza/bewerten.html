@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#141210">
+  <title>Nastrizzata bewerten</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <style>
+    :root { --bg: #141210; --panel: #1c1916; --text: #ece7df; --muted: #a39a8c; --accent: #c46a34; --border: #2c2825; --stern: #e8b04a; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Georgia, 'Times New Roman', serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem 7rem; }
+    header { text-align: center; }
+    header img { width: 6.5rem; height: auto; border-radius: 14px; }
+    h1 { font-weight: normal; font-size: clamp(1.5rem, 6vw, 2rem); margin-top: 0.6rem; line-height: 1.2; }
+    .wann { color: var(--muted); margin-top: 0.3rem; }
+    .hinweis { color: var(--muted); font-size: 0.92rem; }
+    .karte { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; margin-top: 1rem; }
+    label.feld { display: flex; flex-direction: column; gap: 0.3rem; color: var(--muted); font-size: 0.9rem; }
+    input[type=text], textarea { font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.6rem; width: 100%; }
+    textarea { min-height: 4rem; resize: vertical; }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .sorte h2 { font-weight: normal; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem; line-height: 1.3; }
+    .sorte .zusatz { color: var(--muted); font-size: 0.88rem; margin: 0.15rem 0 0.6rem; }
+    .buchst { display: inline-flex; align-items: center; justify-content: center; min-width: 1.7rem; height: 1.7rem; border-radius: 7px; color: #1a120c; font-weight: bold; font-size: 0.95rem; flex-shrink: 0; }
+    .krit { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.25rem 0; border-bottom: 1px solid var(--border); }
+    .krit span { font-size: 0.95rem; }
+    .sterne { display: flex; gap: 0.1rem; }
+    .sterne button { font: inherit; font-size: 1.7rem; line-height: 1; background: none; border: none; cursor: pointer; color: var(--border); padding: 0.05rem 0.1rem; }
+    .sterne button.an { color: var(--stern); }
+    .sterne button:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+    .sorte textarea { margin-top: 0.7rem; }
+    .leiste { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(20,18,16,.96); border-top: 1px solid var(--border); padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom)); }
+    .leiste div { max-width: 40rem; margin: 0 auto; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+    button.primaer { font: inherit; cursor: pointer; background: var(--accent); border: 1px solid var(--accent); color: #1a120c; border-radius: 999px; padding: 0.5rem 1.3rem; }
+    button.primaer:disabled { opacity: .6; }
+    #meldung { color: var(--muted); font-size: 0.92rem; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="logo.jpg" alt="Nastrizza">
+      <h1 id="titel">Nastrizzata</h1>
+      <p class="wann" id="wann"></p>
+    </header>
+    <div id="inhalt"><p class="hinweis" style="text-align:center;margin-top:1rem">Wird geladen …</p></div>
+  </main>
+  <div class="leiste" id="leiste" hidden><div>
+    <button type="button" class="primaer" id="speichern">Bewertung speichern</button>
+    <span id="meldung" aria-live="polite"></span>
+  </div></div>
+
+  <script>
+    (function () {
+      var KRIT = { geschmack: 'Geschmack', knusprig: 'Knusprigkeit', belag: 'Belag & Kombination', optik: 'Optik', idee: 'Originalität' };
+      var e = new URLSearchParams(location.search).get('e') || '';
+      var inhalt = document.getElementById('inhalt');
+      function speicher(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (x) { return null; } }
+      var gast = speicher('nastrizzata-gast-' + e);
+      if (!/^[a-f0-9]{16}$/.test(gast || '')) {
+        var a = new Uint8Array(8); crypto.getRandomValues(a);
+        gast = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        speicher('nastrizzata-gast-' + e, gast);
+      }
+      var werte = {};
+      function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text !== undefined) x.textContent = text; return x; }
+
+      fetch('nastrizzata.php?e=' + encodeURIComponent(e) + '&gast=' + gast, { cache: 'no-store' })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (x) {
+          if (!x.ok) { inhalt.innerHTML = ''; inhalt.appendChild(el('p', 'hinweis', x.d.fehler || 'Nicht gefunden.')); return; }
+          zeige(x.d);
+        })
+        .catch(function () { inhalt.innerHTML = '<p class="hinweis">Laden fehlgeschlagen. Bitte später noch einmal.</p>'; });
+
+      function zeige(d) {
+        document.title = 'Nastrizzata bei ' + d.gastgeber + ' bewerten';
+        document.getElementById('titel').textContent = 'Nastrizzata bei ' + d.gastgeber;
+        var tag = new Date(d.datum + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('wann').textContent = tag + ', ' + d.zeit + ' Uhr · ' + d.ort;
+        if (d.meine) werte = d.meine.werte || {};
+        inhalt.innerHTML = '';
+        var k = el('div', 'karte');
+        k.appendChild(el('p', 'hinweis', 'Bewerte jede Nastrizza mit 1 bis 5 Sternen in fünf Kriterien und schreib gern einen Kommentar dazu. Du kannst jederzeit zurückkommen und ändern.'));
+        var lab = el('label', 'feld'); lab.style.marginTop = '0.7rem';
+        lab.appendChild(document.createTextNode('Dein Name'));
+        var name = el('input'); name.type = 'text'; name.id = 'name'; name.maxLength = 40; name.autocomplete = 'nickname';
+        name.value = (d.meine && d.meine.name) || speicher('nastrizza-name') || '';
+        lab.appendChild(name); k.appendChild(lab); inhalt.appendChild(k);
+
+        d.sorten.forEach(function (s) {
+          var w = werte[s.b] = werte[s.b] || {};
+          var c = el('section', 'karte sorte');
+          var h = el('h2'); var bu = el('span', 'buchst', s.b); bu.style.background = s.farbe; h.appendChild(bu); h.appendChild(document.createTextNode(s.name)); c.appendChild(h);
+          if (s.zusatz) c.appendChild(el('div', 'zusatz', s.zusatz));
+          Object.keys(KRIT).forEach(function (kr) {
+            var zeile = el('div', 'krit'); zeile.appendChild(el('span', '', KRIT[kr]));
+            var st = el('div', 'sterne'); st.setAttribute('role', 'radiogroup'); st.setAttribute('aria-label', KRIT[kr] + ' für ' + s.name);
+            var knoepfe = [];
+            function male() { knoepfe.forEach(function (b, i) { b.className = (w[kr] || 0) > i ? 'an' : ''; b.setAttribute('aria-checked', (w[kr] || 0) === i + 1 ? 'true' : 'false'); }); }
+            for (var i = 1; i <= 5; i++) (function (n) {
+              var b = el('button', '', '★'); b.type = 'button'; b.setAttribute('role', 'radio'); b.title = n + (n === 1 ? ' Stern' : ' Sterne');
+              b.onclick = function () { w[kr] = w[kr] === n ? 0 : n; male(); };
+              knoepfe.push(b); st.appendChild(b);
+            })(i);
+            male(); zeile.appendChild(st); c.appendChild(zeile);
+          });
+          var t = el('textarea'); t.maxLength = 600; t.placeholder = 'Kommentar (optional)'; t.value = w.text || '';
+          t.oninput = function () { w.text = t.value; };
+          c.appendChild(t);
+          inhalt.appendChild(c);
+        });
+        document.getElementById('leiste').hidden = false;
+      }
+
+      document.getElementById('speichern').addEventListener('click', function () {
+        var m = document.getElementById('meldung'), name = (document.getElementById('name') || {}).value || '';
+        name = name.trim();
+        if (!name) { m.textContent = 'Bitte oben deinen Namen eingeben.'; document.getElementById('name').focus(); return; }
+        speicher('nastrizza-name', name);
+        var knopf = this; knopf.disabled = true; m.textContent = 'Wird gespeichert …';
+        fetch('nastrizzata.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ aktion: 'bewerten', e: e, gast: gast, name: name, werte: werte }) })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (x) { knopf.disabled = false; m.textContent = x.ok ? 'Gespeichert, danke! Du kannst jederzeit noch ändern.' : (x.d.fehler || 'Das hat nicht geklappt.'); })
+          .catch(function () { knopf.disabled = false; m.textContent = 'Das hat nicht geklappt. Bitte noch einmal.'; });
+      });
+    })();
+  </script>
+</body>
+</html>

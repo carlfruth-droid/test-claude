@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#141210">
+  <title>Nastrizzata – Gesamtbewertung</title>
+  <link rel="icon" href="icon-192.png">
+  <style>
+    :root { --bg: #141210; --panel: #1c1916; --text: #ece7df; --muted: #a39a8c; --accent: #c46a34; --border: #2c2825; --stern: #e8b04a; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Georgia, 'Times New Roman', serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+    header { text-align: center; }
+    header img { width: 6rem; border-radius: 14px; }
+    h1 { font-weight: normal; font-size: clamp(1.5rem, 6vw, 2rem); margin-top: 0.5rem; line-height: 1.2; }
+    h2 { font-weight: normal; font-size: 1.3rem; margin-top: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; }
+    .wann, .hinweis { color: var(--muted); }
+    .hinweis { font-size: 0.92rem; }
+    .aktionen { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+    button { font: inherit; font-size: 0.95rem; cursor: pointer; border-radius: 999px; padding: 0.45rem 1.1rem; border: 1px solid var(--border); background: transparent; color: var(--text); }
+    button.primaer { background: var(--accent); border-color: var(--accent); color: #1a120c; }
+    .karte { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 0.9rem 1.1rem; margin-top: 0.8rem; }
+    .kopf { display: flex; align-items: center; gap: 0.6rem; }
+    .kopf .platz { color: var(--muted); min-width: 1.6rem; }
+    .kopf .name { flex: 1; line-height: 1.3; }
+    .kopf .gesamt { font-size: 1.5rem; color: var(--stern); white-space: nowrap; }
+    .buchst { display: inline-flex; align-items: center; justify-content: center; min-width: 1.7rem; height: 1.7rem; border-radius: 7px; color: #1a120c; font-weight: bold; flex-shrink: 0; }
+    .zusatz { color: var(--muted); font-size: 0.86rem; margin: 0.1rem 0 0.5rem 4.4rem; }
+    .balken { display: grid; grid-template-columns: 10rem 1fr 2.6rem; gap: 0.5rem; align-items: center; font-size: 0.9rem; margin: 0.2rem 0; }
+    .balken .b { height: 0.55rem; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .balken .b i { display: block; height: 100%; background: var(--stern); border-radius: 99px; }
+    .balken .w { text-align: right; color: var(--muted); }
+    .kommentar { margin-top: 0.45rem; font-size: 0.93rem; }
+    .kommentar b { font-weight: normal; color: var(--accent); }
+    @media (max-width: 30rem) { .balken { grid-template-columns: 7.5rem 1fr 2.4rem; } .zusatz { margin-left: 0; } }
+    #meldung { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; min-height: 1.3em; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="logo.jpg" alt="Nastrizza">
+      <h1 id="titel">Gesamtbewertung</h1>
+      <p class="wann" id="wann"></p>
+      <div class="aktionen" id="aktionen" hidden>
+        <button type="button" class="primaer" id="pdf">Gesamtbewertung als PDF</button>
+        <button type="button" id="teilen">An Gäste schicken</button>
+        <button type="button" id="gastlink">Bewertungs-Link kopieren</button>
+        <button type="button" id="neu">Aktualisieren</button>
+      </div>
+      <p id="meldung" aria-live="polite"></p>
+    </header>
+    <div id="inhalt"><p class="hinweis" style="text-align:center;margin-top:1rem">Wird geladen …</p></div>
+  </main>
+
+  <script>
+    (function () {
+      var KRIT = { geschmack: 'Geschmack', knusprig: 'Knusprigkeit', belag: 'Belag & Kombination', optik: 'Optik', idee: 'Originalität' };
+      var q = new URLSearchParams(location.search), e = q.get('e') || '', k = q.get('k') || '';
+      var inhalt = document.getElementById('inhalt'), meld = document.getElementById('meldung');
+      var D = null, auswertung = null;
+      function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text !== undefined) x.textContent = text; return x; }
+      function komma(x) { return x.toFixed(1).replace('.', ','); }
+      function gastLink() { return location.origin + location.pathname.replace(/ergebnis\.html$/, 'bewerten.html') + '?e=' + e; }
+
+      function werte(d) {
+        var res = d.sorten.map(function (s) {
+          var summen = {}, anz = {}, kommentare = [], gaeste = 0;
+          Object.keys(KRIT).forEach(function (kr) { summen[kr] = 0; anz[kr] = 0; });
+          d.bewertungen.forEach(function (b) {
+            var w = (b.werte || {})[s.b]; if (!w) return;
+            var hat = false;
+            Object.keys(KRIT).forEach(function (kr) { if (w[kr]) { summen[kr] += w[kr]; anz[kr]++; hat = true; } });
+            if (w.text) kommentare.push({ name: b.name, text: w.text });
+            if (hat || w.text) gaeste++;
+          });
+          var schnitt = {}, liste = [];
+          Object.keys(KRIT).forEach(function (kr) { if (anz[kr]) { schnitt[kr] = summen[kr] / anz[kr]; liste.push(schnitt[kr]); } });
+          var gesamt = liste.length ? liste.reduce(function (a, c) { return a + c; }, 0) / liste.length : 0;
+          return { s: s, schnitt: schnitt, gesamt: gesamt, gaeste: gaeste, kommentare: kommentare };
+        });
+        res.sort(function (a, b) { return b.gesamt - a.gesamt; });
+        return res;
+      }
+
+      function laden() {
+        meld.textContent = '';
+        fetch('nastrizzata.php?e=' + encodeURIComponent(e) + '&k=' + encodeURIComponent(k), { cache: 'no-store' })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (x) {
+            if (!x.ok) { inhalt.innerHTML = ''; inhalt.appendChild(el('p', 'hinweis', x.d.fehler || 'Nicht gefunden.')); return; }
+            D = x.d; zeige();
+          })
+          .catch(function () { inhalt.innerHTML = '<p class="hinweis">Laden fehlgeschlagen.</p>'; });
+      }
+
+      function zeige() {
+        auswertung = werte(D);
+        document.getElementById('titel').textContent = 'Gesamtbewertung · Nastrizzata bei ' + D.gastgeber;
+        var tag = new Date(D.datum + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('wann').textContent = tag + ', ' + D.zeit + ' Uhr · ' + D.ort + ' · ' + D.bewertungen.length + (D.bewertungen.length === 1 ? ' Gast hat' : ' Gäste haben') + ' bewertet';
+        document.getElementById('aktionen').hidden = false;
+        inhalt.innerHTML = '';
+        if (!D.bewertungen.length) {
+          inhalt.appendChild(el('p', 'hinweis', 'Noch keine Bewertungen. Schick deinen Gästen den Bewertungs-Link (steht auch in der Einladung).'));
+          inhalt.lastChild.style.textAlign = 'center'; inhalt.lastChild.style.marginTop = '1rem';
+          return;
+        }
+        inhalt.appendChild(el('h2', '', 'Rangliste'));
+        auswertung.forEach(function (a, i) {
+          var c = el('div', 'karte');
+          var kopf = el('div', 'kopf');
+          kopf.appendChild(el('span', 'platz', (i + 1) + '.'));
+          var bu = el('span', 'buchst', a.s.b); bu.style.background = a.s.farbe; kopf.appendChild(bu);
+          kopf.appendChild(el('span', 'name', a.s.name));
+          kopf.appendChild(el('span', 'gesamt', a.gesamt ? '★ ' + komma(a.gesamt) : '–'));
+          c.appendChild(kopf);
+          c.appendChild(el('div', 'zusatz', (a.s.zusatz ? a.s.zusatz + ' · ' : '') + a.gaeste + (a.gaeste === 1 ? ' Bewertung' : ' Bewertungen')));
+          Object.keys(KRIT).forEach(function (kr) {
+            var z = el('div', 'balken'); z.appendChild(el('span', '', KRIT[kr]));
+            var b = el('div', 'b'), f = el('i'); f.style.width = ((a.schnitt[kr] || 0) / 5 * 100) + '%'; b.appendChild(f); z.appendChild(b);
+            z.appendChild(el('span', 'w', a.schnitt[kr] ? komma(a.schnitt[kr]) : '–'));
+            c.appendChild(z);
+          });
+          a.kommentare.forEach(function (km) {
+            var p = el('p', 'kommentar'); p.appendChild(el('b', '', km.name + ': ')); p.appendChild(document.createTextNode(km.text)); c.appendChild(p);
+          });
+          inhalt.appendChild(c);
+        });
+      }
+
+      // ---------- PDF ----------
+      function ladeSkript(src) { return new Promise(function (ok, f) { if (window.jspdf) return ok(); var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = f; document.head.appendChild(s); }); }
+      function ladeLogo() {
+        return fetch('logo-pdf.jpg').then(function (r) { return r.blob(); }).then(function (b) {
+          return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.readAsDataURL(b); });
+        }).catch(function () { return null; });
+      }
+      function pt(t) { return String(t).replace(/[^\u0000-ÿ–—’‘“”„•…€]/g, ''); }
+      function erzeugePdf(logo) {
+        var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+        var R = 18, W = 174, H = 297, y = R, AKZ = [196, 106, 52], GRAU = [110, 104, 96], TEXT = [30, 28, 26], STERN = [214, 150, 40];
+        function f(c) { doc.setTextColor(c[0], c[1], c[2]); }
+        function platz(h) { if (y + h > H - 16) { doc.addPage(); y = R; } }
+        if (logo) doc.addImage(logo, 'JPEG', R + W - 26, R - 6, 26, 26);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(22); f(TEXT); doc.text('Gesamtbewertung', R, y + 4); y += 11;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(11); f(AKZ); doc.text(pt('Nastrizzata bei ' + D.gastgeber), R, y); y += 5.5;
+        doc.setFontSize(10); f(GRAU);
+        doc.splitTextToSize(pt(document.getElementById('wann').textContent), W - 32).forEach(function (z) { doc.text(z, R, y); y += 4.6; });
+        y = Math.max(y, R + 26) + 4;
+        auswertung.forEach(function (a, i) {
+          var kmZeilen = 0;
+          a.kommentare.forEach(function (km) { kmZeilen += doc.splitTextToSize(pt(km.name + ': ' + km.text), W - 8).length; });
+          platz(16 + 5 * 5 + kmZeilen * 4.4);
+          var c = a.s.farbe.match(/\w\w/g).map(function (h) { return parseInt(h, 16); });
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(11); f(GRAU); doc.text((i + 1) + '.', R, y);
+          doc.setFillColor(c[0], c[1], c[2]); doc.roundedRect(R + 7, y - 4, 6, 5.4, 1, 1, 'F');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(26, 18, 12); doc.text(a.s.b, R + 10, y - 0.1, { align: 'center' });
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(12); f(TEXT); doc.text(doc.splitTextToSize(pt(a.s.name), W - 45)[0], R + 16, y);
+          f(STERN); doc.text(a.gesamt ? komma(a.gesamt) + ' / 5' : '-', R + W, y, { align: 'right' });
+          y += 5; doc.setFont('helvetica', 'normal'); doc.setFontSize(9); f(GRAU);
+          doc.text(pt((a.s.zusatz ? a.s.zusatz + ' · ' : '') + a.gaeste + (a.gaeste === 1 ? ' Bewertung' : ' Bewertungen')), R + 16, y); y += 5;
+          Object.keys(KRIT).forEach(function (kr) {
+            var v = a.schnitt[kr] || 0;
+            doc.setFontSize(9.5); f(TEXT); doc.text(pt(KRIT[kr]), R + 16, y);
+            doc.setFillColor(230, 224, 216); doc.roundedRect(R + 62, y - 2.6, 90, 2.8, 1.4, 1.4, 'F');
+            if (v) { doc.setFillColor(STERN[0], STERN[1], STERN[2]); doc.roundedRect(R + 62, y - 2.6, 90 * v / 5, 2.8, 1.4, 1.4, 'F'); }
+            f(GRAU); doc.text(v ? komma(v) : '-', R + W, y, { align: 'right' }); y += 4.8;
+          });
+          a.kommentare.forEach(function (km) {
+            doc.setFontSize(9.5);
+            doc.splitTextToSize(pt(km.name + ': ' + km.text), W - 20).forEach(function (z, j) {
+              if (j === 0) { f(AKZ); doc.text(pt(km.name + ':'), R + 16, y); var bw = doc.getTextWidth(pt(km.name + ': ')); f(TEXT); doc.text(z.slice(pt(km.name + ': ').length), R + 16 + bw, y); }
+              else { f(TEXT); doc.text(z, R + 16, y); }
+              y += 4.4;
+            });
+          });
+          y += 3; doc.setDrawColor(225, 220, 212); doc.setLineWidth(0.2); doc.line(R, y - 2, R + W, y - 2); y += 2;
+        });
+        var n = doc.getNumberOfPages();
+        for (var i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8.5); f(GRAU); doc.text('Nastrizza · fruthzeug.de/projekte/nastrizza', R, H - 9); doc.text('Seite ' + i + ' / ' + n, R + W, H - 9, { align: 'right' }); }
+        return doc;
+      }
+      function pdfFertig() { return Promise.all([ladeSkript('jspdf.umd.min.js'), ladeLogo()]).then(function (x) { return erzeugePdf(x[1]); }); }
+
+      document.getElementById('pdf').addEventListener('click', function () {
+        if (!D || !D.bewertungen.length) { meld.textContent = 'Noch keine Bewertungen vorhanden.'; return; }
+        meld.textContent = 'PDF wird erstellt …';
+        pdfFertig().then(function (doc) { doc.save('nastrizzata-gesamtbewertung.pdf'); meld.textContent = 'PDF erstellt.'; })
+          .catch(function () { meld.textContent = 'PDF konnte nicht erstellt werden.'; });
+      });
+      document.getElementById('teilen').addEventListener('click', function () {
+        if (!D || !D.bewertungen.length) { meld.textContent = 'Noch keine Bewertungen vorhanden.'; return; }
+        pdfFertig().then(function (doc) {
+          var datei = new File([doc.output('blob')], 'nastrizzata-gesamtbewertung.pdf', { type: 'application/pdf' });
+          if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+            return navigator.share({ files: [datei], title: 'Nastrizzata – Gesamtbewertung', text: 'Die Gesamtbewertung unserer Nastrizzata' }).catch(function () {});
+          }
+          doc.save('nastrizzata-gesamtbewertung.pdf');
+          meld.textContent = 'Teilen wird hier nicht unterstützt. Das PDF wurde heruntergeladen, du kannst es per Mail oder Messenger verschicken.';
+        });
+      });
+      document.getElementById('gastlink').addEventListener('click', function () {
+        var l = gastLink();
+        if (navigator.clipboard) navigator.clipboard.writeText(l).then(function () { meld.textContent = 'Kopiert: ' + l; }, function () { meld.textContent = l; });
+        else meld.textContent = l;
+      });
+      document.getElementById('neu').addEventListener('click', laden);
+      laden();
+    })();
+  </script>
+</body>
+</html>
