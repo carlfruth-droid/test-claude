@@ -6,3 +6,7 @@ finanzzentrale-daten/
 .finanzzentrale-daten/
 website/projekte/finanzen/daten/*
 !website/projekte/finanzen/daten/.htaccess
+
+# Nastrizza: Kommentare liegen nur auf dem Server
+website/projekte/nastrizza/daten/*
+!website/projekte/nastrizza/daten/.htaccess
