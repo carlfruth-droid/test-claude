@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nastrizza &amp; Nastrolla – ein Teig, zwei Ideen</title>
-  <meta name="description" content="Nastrizza – Pizza in Streifen, hauchdünn und knusprig. Teig mit 60 % Hydration, mit der Nudelmaschine ausgerollt, belegt mit allem, was der Kühlschrank hergibt. Dazu Nastrolla: übrige Platten gefüllt aufgerollt. Rezept und Anleitung zum Nachmachen.">
+  <meta name="description" content="Nastrizza – Pizza in Streifen, hauchdünn und knusprig. Teig mit 57,5 % Hydration und etwas Olivenöl, mit der Nudelmaschine ausgerollt, belegt mit allem, was der Kühlschrank hergibt. Dazu Nastrolla: übrige Platten gefüllt aufgerollt. Rezept und Anleitung zum Nachmachen.">
   <meta name="theme-color" content="#141210">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Nastrizza – Pizza in Streifen. Croccante sempre.">
@@ -285,9 +285,9 @@
 
     <section id="teig">
       <details>
-      <summary><h2><span class="nr">1</span>Der Teig: 60 % Hydration</h2></summary>
+      <summary><h2><span class="nr">1</span>Der Teig: 57,5 % Hydration</h2></summary>
       <p>
-        Ein ganz normaler Pizzateig: Auf 100 g Mehl kommen 60 g Wasser. Mit dieser eher festen
+        Ein ganz normaler Pizzateig: Auf 100 g Mehl kommen 57,5 g Wasser und 2,5 g Olivenöl. Mit dieser eher festen
         Hydration lässt sich der Teig problemlos durch die Nudelmaschine drehen, ohne zu kleben.
       </p>
 
@@ -304,8 +304,9 @@
         <table>
           <tbody>
             <tr><td>Mehl<small>Pizzamehl Tipo 00 oder Weizenmehl Type 550</small></td><td class="menge" id="m-mehl"></td></tr>
-            <tr><td>Wasser (60 %)<small>lauwarm für heute, kalt für die Kühlschrankführung</small></td><td class="menge" id="m-wasser"></td></tr>
+            <tr><td>Wasser (57,5 %)<small>lauwarm für heute, kalt für die Kühlschrankführung</small></td><td class="menge" id="m-wasser"></td></tr>
             <tr><td>Salz (2,5 %)</td><td class="menge" id="m-salz"></td></tr>
+            <tr><td>Olivenöl (2,5 %)</td><td class="menge" id="m-oel"></td></tr>
             <tr><td>Hefe<small id="hefe-info"></small></td><td class="menge" id="m-hefe"></td></tr>
           </tbody>
         </table>
@@ -314,7 +315,7 @@
 
       <h3>So geht der Teig</h3>
       <ol class="schritte">
-        <li>Hefe im Wasser auflösen, mit dem Mehl verrühren. Das Salz erst danach dazugeben.</li>
+        <li>Hefe im Wasser auflösen, mit dem Mehl verrühren. Salz und Olivenöl erst danach dazugeben.</li>
         <li>Etwa <b>8–10 Minuten kneten</b> (Maschine oder Hand), bis der Teig glatt und geschmeidig ist.</li>
         <li id="schritt-gare"></li>
       </ol>
@@ -1278,9 +1279,9 @@
         document.getElementById('e-ablauf').innerHTML = html;
 
         // Mengen
-        var teig = summe * 90 * 1.05, mehl = teig / 1.625;
+        var teig = summe * 90 * 1.05, mehl = teig / 1.625; // 100 + 57,5 + 2,5 + 2,5
         var kurz = E.f === 'kurz';
-        var teigZeilen = [['Mehl (Tipo 00 / Type 550)', gr(mehl)], ['Wasser', gr(mehl * 0.6)], ['Salz', gr(mehl * 0.025)],
+        var teigZeilen = [['Mehl (Tipo 00 / Type 550)', gr(mehl)], ['Wasser', gr(mehl * 0.575)], ['Salz', gr(mehl * 0.025)], ['Olivenöl', gr(mehl * 0.025)],
           ['Hefe', kurz ? gr(mehl * 0.014) + ' frisch oder ' + gr(mehl * 0.005) + ' trocken' : gr(Math.max(1, mehl * 0.002)) + ' frisch oder ' + gr(Math.max(0.5, mehl * 0.0008)) + ' trocken']];
         var basisM = {}, zutM = {}, gewS = {}, frM = {};
         E.gaenge.forEach(function (g) {
@@ -1486,7 +1487,8 @@
         var m = +mehl.value;
         wert.textContent = m + ' g';
         document.getElementById('m-mehl').textContent = m + ' g';
-        document.getElementById('m-wasser').textContent = Math.round(m * 0.6) + ' g';
+        document.getElementById('m-wasser').textContent = Math.round(m * 0.575) + ' g';
+        document.getElementById('m-oel').textContent = g(m * 0.025);
         document.getElementById('m-salz').textContent = g(m * 0.025);
         var kurz = fuehrung === 'kurz';
         document.getElementById('m-hefe').textContent = kurz ? g(m * 0.014) + ' frisch' : g(m * 0.002) + ' frisch';
@@ -1496,7 +1498,7 @@
         document.getElementById('schritt-gare').innerHTML = kurz
           ? 'Abgedeckt <b>ca. 2 Stunden</b> bei Raumtemperatur gehen lassen, bis er sichtbar aufgegangen ist.'
           : 'Kurz bei Raumtemperatur anspringen lassen (ca. 1 Stunde), dann abgedeckt <b>12–24 Stunden in den Kühlschrank</b>. Eine Stunde vor dem Ausrollen herausnehmen.';
-        var teig = m * (1 + 0.6 + 0.025);
+        var teig = m * (1 + 0.575 + 0.025 + 0.025);
         var n = Math.floor(teig / 90);
         var pMin = Math.max(1, Math.floor(n / 3)), pMax = Math.max(1, Math.floor(n / 2));
         document.getElementById('ergebnis').innerHTML = 'Ergibt ca. ' + Math.round(teig) + ' g Teig, das sind <b style="font-weight:normal;color:var(--text)">etwa ' + n + ' Nastrizze</b> zu je ca. 90 g. Bei 2–3 Streifen pro Person reicht das für ' + (pMin === pMax ? pMin : pMin + '–' + pMax) + ' Personen.';
