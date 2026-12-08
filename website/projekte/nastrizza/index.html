@@ -1774,7 +1774,7 @@
       var elKopf = document.getElementById('bw-kopf'), elListe = document.getElementById('bw-liste'),
           elMini = document.getElementById('bw-mini'), elMeld = document.getElementById('bw-meldung');
       function sterneText(n) { var v = Math.round(n); return '★★★★★'.slice(0, v) + '☆☆☆☆☆'.slice(0, 5 - v); }
-      function datum(t) { try { return new Date(t * 1000).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+      function datum(t) { try { return new Date(t * 1000).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
       function zeige(d) {
         if (!d || !d.anzahl) {
           elKopf.innerHTML = '';
