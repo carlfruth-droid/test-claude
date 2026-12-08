@@ -243,11 +243,33 @@
     .folge-liste .zeit { color: var(--accent); font-variant-numeric: tabular-nums; }
     .folge-liste .steuer button { padding: 0.1rem 0.5rem; font-size: 0.85rem; }
     .buchst { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 6px; color: #1a120c; font-weight: bold; font-size: 0.85rem; margin-right: 0.4rem; vertical-align: 1px; font-family: Georgia, serif; }
+    .bew-mini { display: inline-block; margin-top: 1rem; color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+    .bew-mini .st, .bew-kopf .st, .bew-eintrag .st { color: #e8b04a; letter-spacing: 0.08em; }
+    .bew-kopf { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .bew-kopf b { font-weight: normal; font-size: 2rem; line-height: 1; }
+    .bew-kopf .st { font-size: 1.3rem; }
+    .bew-kopf span.n { color: var(--muted); font-size: 0.92rem; }
+    .bew-form { display: grid; gap: 0.7rem; }
+    .bew-sterne { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 0.15rem; }
+    .bew-sterne input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .bew-sterne label { font-size: 2.1rem; line-height: 1; color: var(--border); cursor: pointer; transition: color .1s; }
+    .bew-sterne label:hover, .bew-sterne label:hover ~ label, .bew-sterne input:checked ~ label { color: #e8b04a; }
+    .bew-sterne input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .bew-feld { display: flex; flex-direction: column; gap: 0.25rem; color: var(--muted); font-size: 0.9rem; }
+    .bew-feld input, .bew-feld textarea { font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.6rem; resize: vertical; }
+    .bew-feld input:focus, .bew-feld textarea:focus { outline: none; border-color: var(--accent); }
+    .bew-honig { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .bew-liste { display: grid; gap: 0.6rem; margin-top: 1.2rem; }
+    .bew-eintrag { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem 1rem; }
+    .bew-eintrag .kopf { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+    .bew-eintrag .wer { color: var(--text); }
+    .bew-eintrag .wann { color: var(--muted); font-size: 0.82rem; }
+    .bew-eintrag p { margin-top: 0.35rem; white-space: pre-line; overflow-wrap: anywhere; }
     .aktionen { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
 
     @media print {
       :root { --bg: #fff; --panel: #fff; --text: #111; --muted: #555; --border: #ccc; --accent: #9a4a1c; }
-      .topbar, .teilen, #kopiert, nav.inhalt, .fuehrung, .rechner .eingabe input, #konfigurator, .zum-konf, .alle-auf, #nastrizzata { display: none; }
+      .topbar, .teilen, #kopiert, nav.inhalt, .fuehrung, .rechner .eingabe input, #konfigurator, .zum-konf, .alle-auf, #nastrizzata, #bewertungen, .bew-mini { display: none; }
       body.nur-plan main > header, body.nur-plan main > section:not(#nastrizzata) { display: none; }
       body.nur-plan #nastrizzata { display: block; }
       body.nur-plan #nastrizzata .karte.rechner, body.nur-plan #nastrizzata .aktionen, body.nur-plan .gang .steuer, body.nur-plan #e-summe, body.nur-plan #nastrizzata > details > p, body.nur-plan #nastrizzata .hinweis, body.nur-plan .optionen { display: none; }
@@ -272,6 +294,7 @@
         Der Teig ist ein ganz normaler Pizzateig. Belegt wird mit allem, was der Kühlschrank hergibt.
         Hier steht alles, was du zum Nachmachen brauchst.
       </p>
+      <a class="bew-mini" id="bw-mini" href="#bewertungen" hidden></a>
       <div class="besonders">
         <div class="besonders-titel">Was Nastrizza einzigartig macht</div>
         <p>
@@ -299,6 +322,7 @@
         <a href="#tipps">Tipps</a>
         <a href="#konfigurator">Belag-Konfigurator</a>
         <a href="#nastrizzata">Nastrizzata planen</a>
+        <a href="#bewertungen">Bewertungen</a>
       </nav>
     </header>
 
@@ -607,6 +631,29 @@
         </div>
         <p id="e-meldung" class="hinweis" aria-live="polite"></p>
       </div>
+      </details>
+    </section>
+
+    <section id="bewertungen">
+      <details>
+      <summary><h2><span class="nr">10</span>Bewertungen &amp; Kommentare</h2></summary>
+      <div class="bew-kopf" id="bw-kopf"></div>
+      <form class="karte bew-form" id="bw-form" novalidate>
+        <div class="bew-sterne" role="radiogroup" aria-label="Deine Bewertung">
+          <input type="radio" name="sterne" id="st5" value="5"><label for="st5" title="5 Sterne">★</label>
+          <input type="radio" name="sterne" id="st4" value="4"><label for="st4" title="4 Sterne">★</label>
+          <input type="radio" name="sterne" id="st3" value="3"><label for="st3" title="3 Sterne">★</label>
+          <input type="radio" name="sterne" id="st2" value="2"><label for="st2" title="2 Sterne">★</label>
+          <input type="radio" name="sterne" id="st1" value="1"><label for="st1" title="1 Stern">★</label>
+        </div>
+        <label class="bew-feld">Dein Name<input type="text" id="bw-name" maxlength="40" autocomplete="nickname" required></label>
+        <label class="bew-feld">Dein Kommentar<textarea id="bw-text" maxlength="1000" rows="4" required placeholder="Wie war deine Nastrizza? Welche Sorte, welcher Tipp?"></textarea></label>
+        <label class="bew-honig" aria-hidden="true">Webseite<input type="text" id="bw-webseite" tabindex="-1" autocomplete="off"></label>
+        <div class="aktionen" style="margin-top:0.6rem"><button type="submit" class="primaer" id="bw-senden">Bewertung abschicken</button></div>
+        <p class="hinweis" id="bw-meldung" aria-live="polite"></p>
+        <p class="hinweis" style="font-size:0.82rem">Name, Sterne und Kommentar werden hier öffentlich angezeigt. Es wird keine E-Mail-Adresse gespeichert.</p>
+      </form>
+      <div id="bw-liste" class="bew-liste"></div>
       </details>
     </section>
   </main>
@@ -1695,6 +1742,70 @@
       var vorDruck = [];
       window.addEventListener('beforeprint', function () { druckt = true; vorDruck = alleDetails.map(function (d) { return d.open; }); alleDetails.forEach(function (d) { d.open = true; }); });
       window.addEventListener('afterprint', function () { alleDetails.forEach(function (d, i) { d.open = vorDruck[i]; }); setTimeout(function () { druckt = false; }, 100); });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      // ---------- Bewertungen & Kommentare ----------
+      var geladen = Date.now();
+      var elKopf = document.getElementById('bw-kopf'), elListe = document.getElementById('bw-liste'),
+          elMini = document.getElementById('bw-mini'), elMeld = document.getElementById('bw-meldung');
+      function sterneText(n) { var v = Math.round(n); return '★★★★★'.slice(0, v) + '☆☆☆☆☆'.slice(0, 5 - v); }
+      function datum(t) { try { return new Date(t * 1000).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+      function zeige(d) {
+        if (!d || !d.anzahl) {
+          elKopf.innerHTML = '';
+          var p = document.createElement('p'); p.className = 'hinweis'; p.style.marginTop = '0';
+          p.textContent = 'Noch keine Bewertungen. Schreib die erste!';
+          elKopf.appendChild(p);
+          elListe.innerHTML = ''; elMini.hidden = true; return;
+        }
+        var schnitt = String(d.schnitt).replace('.', ',');
+        elKopf.innerHTML = '<b>' + schnitt + '</b><span class="st" aria-hidden="true">' + sterneText(d.schnitt) + '</span><span class="n">' + d.anzahl + (d.anzahl === 1 ? ' Bewertung' : ' Bewertungen') + '</span>';
+        elMini.hidden = false;
+        elMini.innerHTML = '<span class="st" aria-hidden="true">' + sterneText(d.schnitt) + '</span> ' + schnitt + ' · ' + d.anzahl + (d.anzahl === 1 ? ' Bewertung' : ' Bewertungen');
+        elListe.innerHTML = '';
+        d.kommentare.forEach(function (k) {
+          var e = document.createElement('div'); e.className = 'bew-eintrag';
+          var kopf = document.createElement('div'); kopf.className = 'kopf';
+          var wer = document.createElement('span'); wer.className = 'wer';
+          var st = document.createElement('span'); st.className = 'st'; st.textContent = sterneText(k.sterne) + ' ';
+          st.setAttribute('aria-label', k.sterne + ' von 5 Sternen');
+          wer.appendChild(st); wer.appendChild(document.createTextNode(k.name));
+          var wann = document.createElement('span'); wann.className = 'wann'; wann.textContent = datum(k.zeit);
+          kopf.appendChild(wer); kopf.appendChild(wann);
+          var t = document.createElement('p'); t.textContent = k.text;
+          e.appendChild(kopf); e.appendChild(t); elListe.appendChild(e);
+        });
+      }
+      function laden() {
+        fetch('kommentare.php', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(zeige)
+          .catch(function () { elKopf.innerHTML = '<p class="hinweis" style="margin-top:0">Bewertungen konnten gerade nicht geladen werden.</p>'; });
+      }
+      try { var alt = localStorage.getItem('nastrizza-name'); if (alt) document.getElementById('bw-name').value = alt; } catch (e) {}
+      document.getElementById('bw-form').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var st = document.querySelector('input[name="sterne"]:checked');
+        var name = document.getElementById('bw-name').value.trim(), text = document.getElementById('bw-text').value.trim();
+        if (!st) { elMeld.textContent = 'Bitte zuerst Sterne vergeben.'; return; }
+        if (!name) { elMeld.textContent = 'Bitte einen Namen angeben.'; return; }
+        if (text.length < 3) { elMeld.textContent = 'Bitte einen kurzen Kommentar schreiben.'; return; }
+        var knopf = document.getElementById('bw-senden'); knopf.disabled = true; elMeld.textContent = 'Wird gesendet …';
+        fetch('kommentare.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name, text: text, sterne: +st.value, webseite: document.getElementById('bw-webseite').value, geladen: geladen }) })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (x) {
+            knopf.disabled = false;
+            if (!x.ok) { elMeld.textContent = x.d.fehler || 'Das hat nicht geklappt.'; return; }
+            try { localStorage.setItem('nastrizza-name', name); } catch (e) {}
+            document.getElementById('bw-text').value = ''; st.checked = false;
+            elMeld.textContent = 'Danke für deine Bewertung!';
+            if (x.d.kommentare) zeige(x.d); else laden();
+          })
+          .catch(function () { knopf.disabled = false; elMeld.textContent = 'Das hat nicht geklappt. Bitte später noch einmal.'; });
+      });
+      laden();
     })();
   </script>
 </body>
