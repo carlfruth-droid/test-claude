@@ -294,7 +294,7 @@
       <div class="karte rechner" style="margin-top:1.2rem">
         <label for="mehl">Teigrechner: Wie viel Mehl?</label>
         <div class="eingabe">
-          <input type="range" id="mehl" min="200" max="1500" step="50" value="500">
+          <input type="range" id="mehl" min="200" max="3000" step="10" value="500">
           <output id="mehl-wert" for="mehl">500 g</output>
         </div>
         <div class="fuehrung" role="group" aria-label="Teigführung">
@@ -311,6 +311,7 @@
           </tbody>
         </table>
         <p class="hinweis" id="ergebnis"></p>
+        <p class="hinweis" id="aus-plan" hidden></p>
       </div>
 
       <h3>So geht der Teig</h3>
@@ -622,7 +623,7 @@
         ['fleisch', 'Fleisch & Fisch', [
           'salame|Salami|Wu', 'piccante|Scharfe Salami|Wu Sc', 'nduja|’Nduja|Wu Sc', 'cotto|Kochschinken|Wu',
           'crudo|Parmaschinken|Wu|1', 'speck|Speck|Wu', 'salsiccia|Salsiccia / Brät|Wu', 'mortadella|Mortadella|Wu|1',
-          'haehnchen|Hähnchen (Reste)|Wu', 'hack|Hackfleisch (angebraten)|Wu', 'rind|Rindfleisch in Streifen|Wu', 'chorizo|Chorizo|Wu Sc', 'tonno|Thunfisch|Fi', 'sardellen|Sardellen|Fi Sa',
+          'haehnchen|Hähnchen (Reste)|Wu', 'hack|Hackfleisch (roh)|Wu', 'rind|Rindfleisch in Streifen|Wu', 'chorizo|Chorizo|Wu Sc', 'tonno|Thunfisch|Fi', 'sardellen|Sardellen|Fi Sa',
           'lachs|Räucherlachs|Fi|1', 'garnelen|Garnelen|Fi']],
         ['gemuese', 'Gemüse', [
           'pomodorini|Kirschtomaten|Me', 'sonnentomate|Getrocknete Tomaten|Me', 'zucchine|Zucchini|Me', 'aubergine|Aubergine|Me',
@@ -1048,7 +1049,7 @@
         cashew: 'Cashews (vorher mind. 4 Stunden eingeweicht) mit Wasser, Zitrone, Hefeflocken, Knoblauch und Salz pürieren',
         tofuricotta: 'Tofu-Ricotta pürieren',
         vcreme: 'Vegane Crème fraîche mit Salz, Pfeffer, Knoblauch und Hefeflocken anrühren',
-        hack: 'Hackfleisch krümelig anbraten und würzen',
+        hack: 'Hackfleisch mit fein gehackter Zwiebel, Salz und Gewürzen verkneten; kommt roh und hauchdünn auf den Teig (wie bei Lahmacun)',
         rind: 'Rindfleisch in dünne Streifen schneiden und kurz scharf anbraten',
         haehnchen: 'Hähnchen klein zupfen',
         salsiccia: 'Salsiccia aus der Haut drücken und in kleine Stücke zupfen',
@@ -1162,6 +1163,15 @@
       function uhr(m) { var tag = Math.floor(m / 1440); m = ((m % 1440) + 1440) % 1440; var s = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); return tag < 0 ? 'Vortag ' + s : s; }
       function gr(x) { return x >= 1000 ? (Math.round(x / 100) / 10).toString().replace('.', ',') + ' kg' : x < 10 ? (Math.round(x * 10) / 10).toString().replace('.', ',') + ' g' : Math.round(x) + ' g'; }
       function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+      // Eine Teigformel für Teigrechner (1), Nastrizzata (9), Text und PDF:
+      // 100 Mehl + 57,5 Wasser + 2,5 Salz + 2,5 Olivenöl = 162,5; 90 g Teig pro Nastrizza
+      var TEIG_FAKTOR = 1.625;
+      function mehlFuer(n) { return Math.ceil(n * 90 / TEIG_FAKTOR / 10) * 10; }
+      function teigZeilenFuer(m, kurz) {
+        return [['Mehl (Tipo 00 / Type 550)', gr(m)], ['Wasser', Math.round(m * 0.575) + ' g'], ['Salz', gr(m * 0.025)], ['Olivenöl', gr(m * 0.025)],
+          ['Hefe', kurz ? gr(m * 0.014) + ' frisch oder ' + gr(m * 0.005) + ' trocken' : gr(m * 0.002) + ' frisch oder ' + gr(m * 0.0008) + ' trocken']];
+      }
 
       // Zeiten der einzelnen Nastrizze: je Backgang ca. 5 Minuten, E.batch Stück gleichzeitig
       function zeiten() {
@@ -1279,10 +1289,10 @@
         document.getElementById('e-ablauf').innerHTML = html;
 
         // Mengen
-        var teig = summe * 90 * 1.05, mehl = teig / 1.625; // 100 + 57,5 + 2,5 + 2,5
+        var mehl = mehlFuer(summe), teig = mehl * TEIG_FAKTOR;
         var kurz = E.f === 'kurz';
-        var teigZeilen = [['Mehl (Tipo 00 / Type 550)', gr(mehl)], ['Wasser', gr(mehl * 0.575)], ['Salz', gr(mehl * 0.025)], ['Olivenöl', gr(mehl * 0.025)],
-          ['Hefe', kurz ? gr(mehl * 0.014) + ' frisch oder ' + gr(mehl * 0.005) + ' trocken' : gr(Math.max(1, mehl * 0.002)) + ' frisch oder ' + gr(Math.max(0.5, mehl * 0.0008)) + ' trocken']];
+        var teigZeilen = teigZeilenFuer(mehl, kurz);
+        window.dispatchEvent(new CustomEvent('nastrizzata-mehl', { detail: { mehl: mehl, n: summe, f: E.f } }));
         var basisM = {}, zutM = {}, gewS = {}, frM = {};
         E.gaenge.forEach(function (g) {
           basisM[g.b] = (basisM[g.b] || 0) + mengeBasis(g.b) * g.n;
@@ -1299,7 +1309,7 @@
         var fz = Object.keys(frM).sort(function (a, b) { return abc(Z[a].n, Z[b].n); }).map(function (z) { return [Z[z].n, gr(frM[z])]; });
         var gz = Object.keys(gewS).sort(function (a, b) { return abc(GW[a].n, GW[b].n); }).map(function (x) { return [GW[x].n, 'nach Geschmack']; });
         document.getElementById('e-mengen').innerHTML =
-          '<p class="hinweis" style="margin-top:0">' + summe + ' Nastrizze à ca. 90 g Teig, plus 5 % Reserve. Übrige Platten werden Nastrolla. Die Beläge sind Richtwerte pro Streifen hochgerechnet.</p>' +
+          '<p class="hinweis" style="margin-top:0">' + summe + ' Nastrizze à ca. 90 g Teig, gleiche Formel wie der Teigrechner in Abschnitt 1. Übrige Platten werden Nastrolla. Die Beläge sind Richtwerte pro Streifen hochgerechnet.</p>' +
           tabelle('Teig (ca. ' + gr(teig) + ')', teigZeilen) + tabelle('Grundbeläge', bz) + tabelle('Zutaten', zz) + tabelle('Frisch nach dem Backen', fz) + tabelle('Gewürze', gz);
 
         // Zeitplan
@@ -1373,7 +1383,14 @@
         });
       }
       function pdfText(t) { return String(t).replace(/[→✓🌱]/g, '').replace(/[^\u0000-ÿ–—’‘“”„•…€]/g, ''); }
-      function erzeugePdf(lib) {
+      var logoDaten = null;
+      function ladeLogo() {
+        if (logoDaten) return Promise.resolve(logoDaten);
+        return fetch('logo-pdf.jpg').then(function (r) { return r.blob(); }).then(function (b) {
+          return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { logoDaten = fr.result; ok(logoDaten); }; fr.readAsDataURL(b); });
+        }).catch(function () { return null; });
+      }
+      function erzeugePdf(lib, logo) {
         var doc = new lib.jsPDF({ unit: 'mm', format: 'a4' });
         var B = 210, H = 297, R = 18, W = B - 2 * R, y = R;
         var AKZ = [196, 106, 52], GRAU = [110, 104, 96], TEXT = [30, 28, 26];
@@ -1403,9 +1420,11 @@
           doc.setDrawColor(225, 220, 212); doc.setLineWidth(0.2); doc.line(R, y - 1.6, R + W, y - 1.6); y += 1.2;
         }
         // Kopf
+        if (logo) { try { doc.addImage(logo, 'JPEG', R + W - 28, R - 6, 28, 28); } catch (e) {} }
         doc.setFont('helvetica', 'bold'); doc.setFontSize(24); farbe(TEXT); doc.text('Nastrizzata', R, y + 4); y += 11;
-        absatz('Pizza in strisce. Croccante sempre.', 10.5, AKZ, 'italic');
-        y += 1; absatz(planDaten.kopf + ' · ' + planDaten.teig, 10.5, GRAU);
+        absatz('Pizza in strisce. Croccante sempre.', 10.5, AKZ, 'italic', R, W - 34);
+        y += 1; absatz(planDaten.kopf + ' · ' + planDaten.teig, 10.5, GRAU, 'normal', R, W - 34);
+        if (logo && y < R + 26) y = R + 26;
         y += 2;
         function hex(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
         function kaestchen(b, farbe, x) {
@@ -1462,8 +1481,8 @@
         var m = document.getElementById('e-meldung');
         if (!planDaten) return;
         m.textContent = 'PDF wird erstellt …';
-        ladeJsPdf().then(function (lib) {
-          var doc = erzeugePdf(lib);
+        Promise.all([ladeJsPdf(), ladeLogo()]).then(function (x) {
+          var doc = erzeugePdf(x[0], x[1]);
           doc.save('nastrizzata-plan.pdf');
           m.textContent = 'PDF erstellt: nastrizzata-plan.pdf';
         }).catch(function () { m.textContent = 'PDF konnte nicht erstellt werden.'; });
@@ -1498,16 +1517,31 @@
         document.getElementById('schritt-gare').innerHTML = kurz
           ? 'Abgedeckt <b>ca. 2 Stunden</b> bei Raumtemperatur gehen lassen, bis er sichtbar aufgegangen ist.'
           : 'Kurz bei Raumtemperatur anspringen lassen (ca. 1 Stunde), dann abgedeckt <b>12–24 Stunden in den Kühlschrank</b>. Eine Stunde vor dem Ausrollen herausnehmen.';
-        var teig = m * (1 + 0.575 + 0.025 + 0.025);
+        var teig = m * 1.625;
         var n = Math.floor(teig / 90);
         var pMin = Math.max(1, Math.floor(n / 3)), pMax = Math.max(1, Math.floor(n / 2));
         document.getElementById('ergebnis').innerHTML = 'Ergibt ca. ' + Math.round(teig) + ' g Teig, das sind <b style="font-weight:normal;color:var(--text)">etwa ' + n + ' Nastrizze</b> zu je ca. 90 g. Bei 2–3 Streifen pro Person reicht das für ' + (pMin === pMax ? pMin : pMin + '–' + pMax) + ' Personen.';
       }
       mehl.addEventListener('input', rechne);
-      document.querySelectorAll('.fuehrung button').forEach(function (b) {
+      // Menge aus der Nastrizzata (Abschnitt 9) übernehmen
+      window.addEventListener('nastrizzata-mehl', function (e) {
+        var d = e.detail, el = document.getElementById('aus-plan');
+        el.hidden = false; el.innerHTML = '';
+        el.appendChild(document.createTextNode('Deine Nastrizzata braucht ' + d.n + ' Nastrizze = ' + d.mehl + ' g Mehl. '));
+        var a = document.createElement('a'); a.href = '#'; a.textContent = 'Menge übernehmen';
+        a.onclick = function (ev) {
+          ev.preventDefault();
+          if (d.mehl > +mehl.max) mehl.max = d.mehl;
+          mehl.value = d.mehl;
+          var fb = document.querySelector('#teig .fuehrung button[data-f="' + d.f + '"]'); if (fb) fb.click(); else rechne();
+          rechne();
+        };
+        el.appendChild(a);
+      });
+      document.querySelectorAll('#teig .fuehrung button').forEach(function (b) {
         b.addEventListener('click', function () {
           fuehrung = b.dataset.f;
-          document.querySelectorAll('.fuehrung button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          document.querySelectorAll('#teig .fuehrung button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
           rechne();
         });
       });
