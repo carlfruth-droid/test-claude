@@ -33,6 +33,10 @@
     .sterne button.an { color: var(--stern); }
     .sterne button:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
     .sorte textarea { margin-top: 0.7rem; }
+    .symbole { display: flex; gap: 0.4rem; margin: 0.1rem 0 0.5rem; }
+    .symbole button { font-size: 1.35rem; line-height: 1; width: 2.6rem; height: 2.4rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; filter: grayscale(1); opacity: .55; }
+    .symbole button.an { filter: none; opacity: 1; border-color: var(--accent); background: #2a1d14; transform: scale(1.08); }
+    .symbole button.vergeben { opacity: .3; }
     .leiste { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(20,18,16,.96); border-top: 1px solid var(--border); padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom)); }
     .leiste div { max-width: 40rem; margin: 0 auto; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
     button.primaer { font: inherit; cursor: pointer; background: var(--accent); border: 1px solid var(--accent); color: #1a120c; border-radius: 999px; padding: 0.5rem 1.3rem; }
@@ -67,7 +71,16 @@
         gast = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
         speicher('nastrizzata-gast-' + e, gast);
       }
-      var werte = {};
+      var werte = {}, platz = {};
+      var SYM = [['gold', '🥇', 'Mein Favorit'], ['silber', '🥈', 'Platz 2'], ['bronze', '🥉', 'Platz 3'], ['laterne', '🏮', 'Rote Laterne (mein Verlierer)']];
+      var symKnoepfe = [];
+      function maleSymbole() {
+        symKnoepfe.forEach(function (x) {
+          var an = platz[x.sym] === x.b;
+          x.btn.className = an ? 'an' : (platz[x.sym] ? 'vergeben' : '');
+          x.btn.setAttribute('aria-pressed', an ? 'true' : 'false');
+        });
+      }
       function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text !== undefined) x.textContent = text; return x; }
 
       fetch('nastrizzata.php?e=' + encodeURIComponent(e) + '&gast=' + gast, { cache: 'no-store' })
@@ -83,10 +96,10 @@
         document.getElementById('titel').textContent = 'Nastrizzata bei ' + d.gastgeber;
         var tag = new Date(d.datum + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         document.getElementById('wann').textContent = tag + ', ' + d.zeit + ' Uhr · ' + d.ort;
-        if (d.meine) werte = d.meine.werte || {};
+        if (d.meine) { werte = d.meine.werte || {}; platz = d.meine.platz || {}; if (Array.isArray(werte)) werte = {}; if (Array.isArray(platz)) platz = {}; }
         inhalt.innerHTML = '';
         var k = el('div', 'karte');
-        k.appendChild(el('p', 'hinweis', 'Bewerte jede Nastrizza mit 1 bis 5 Sternen in fünf Kriterien und schreib gern einen Kommentar dazu. Du kannst jederzeit zurückkommen und ändern.'));
+        k.appendChild(el('p', 'hinweis', 'Bewerte jede Nastrizza mit 1 bis 5 Sternen in fünf Kriterien und schreib gern einen Kommentar dazu. Vergib außerdem deine Favoriten 🥇 🥈 🥉 und die 🏮 rote Laterne für deinen Verlierer. Du kannst jederzeit zurückkommen und ändern.'));
         var lab = el('label', 'feld'); lab.style.marginTop = '0.7rem';
         lab.appendChild(document.createTextNode('Dein Name'));
         var name = el('input'); name.type = 'text'; name.id = 'name'; name.maxLength = 40; name.autocomplete = 'nickname';
@@ -98,6 +111,17 @@
           var c = el('section', 'karte sorte');
           var h = el('h2'); var bu = el('span', 'buchst', s.b); bu.style.background = s.farbe; h.appendChild(bu); h.appendChild(document.createTextNode(s.name)); c.appendChild(h);
           if (s.zusatz) c.appendChild(el('div', 'zusatz', s.zusatz));
+          var sy = el('div', 'symbole'); sy.setAttribute('aria-label', 'Favorit oder Verlierer für ' + s.name);
+          SYM.forEach(function (x) {
+            var btn = el('button', '', x[1]); btn.type = 'button'; btn.title = x[2];
+            btn.onclick = function () {
+              if (platz[x[0]] === s.b) delete platz[x[0]];
+              else { Object.keys(platz).forEach(function (k2) { if (platz[k2] === s.b) delete platz[k2]; }); platz[x[0]] = s.b; }
+              maleSymbole();
+            };
+            symKnoepfe.push({ sym: x[0], b: s.b, btn: btn }); sy.appendChild(btn);
+          });
+          c.appendChild(sy);
           Object.keys(KRIT).forEach(function (kr) {
             var zeile = el('div', 'krit'); zeile.appendChild(el('span', '', KRIT[kr]));
             var st = el('div', 'sterne'); st.setAttribute('role', 'radiogroup'); st.setAttribute('aria-label', KRIT[kr] + ' für ' + s.name);
@@ -115,6 +139,7 @@
           c.appendChild(t);
           inhalt.appendChild(c);
         });
+        maleSymbole();
         document.getElementById('leiste').hidden = false;
       }
 
@@ -125,7 +150,7 @@
         speicher('nastrizza-name', name);
         var knopf = this; knopf.disabled = true; m.textContent = 'Wird gespeichert …';
         fetch('nastrizzata.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ aktion: 'bewerten', e: e, gast: gast, name: name, werte: werte }) })
+          body: JSON.stringify({ aktion: 'bewerten', e: e, gast: gast, name: name, werte: werte, platz: platz }) })
           .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
           .then(function (x) { knopf.disabled = false; m.textContent = x.ok ? 'Gespeichert, danke! Du kannst jederzeit noch ändern.' : (x.d.fehler || 'Das hat nicht geklappt.'); })
           .catch(function () { knopf.disabled = false; m.textContent = 'Das hat nicht geklappt. Bitte noch einmal.'; });

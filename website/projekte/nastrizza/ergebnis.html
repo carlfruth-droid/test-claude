@@ -26,6 +26,8 @@
     .kopf { display: flex; align-items: center; gap: 0.6rem; }
     .kopf .platz { color: var(--muted); min-width: 1.9rem; }
     .kopf .platz.medaille { font-size: 1.6rem; line-height: 1; }
+    .wahl .stimmen { color: var(--muted); margin: 0.3rem 0 0 4.4rem; white-space: pre; }
+    @media (max-width: 30rem) { .wahl .stimmen { margin-left: 0; } }
     .legende { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
     .kopf .name { flex: 1; line-height: 1.3; }
     .kopf .gesamt { font-size: 1.5rem; color: var(--stern); white-space: nowrap; }
@@ -85,6 +87,12 @@
           var gesamt = liste.length ? liste.reduce(function (a, c) { return a + c; }, 0) / liste.length : 0;
           return { s: s, schnitt: schnitt, gesamt: gesamt, gaeste: gaeste, kommentare: kommentare };
         });
+        // Gästewahl: Medaillen und rote Laternen der Gäste zählen (Gold 3, Silber 2, Bronze 1 Punkt)
+        res.forEach(function (a) {
+          a.wahl = { gold: 0, silber: 0, bronze: 0, laterne: 0 };
+          d.bewertungen.forEach(function (b) { var p = b.platz || {}; Object.keys(a.wahl).forEach(function (k2) { if (p[k2] === a.s.b) a.wahl[k2]++; }); });
+          a.punkte = a.wahl.gold * 3 + a.wahl.silber * 2 + a.wahl.bronze;
+        });
         res.sort(function (a, b) { return b.gesamt - a.gesamt; });
         return res;
       }
@@ -96,6 +104,13 @@
         if (i < 3) return [{ t: '🥇', n: 'Erster Platz', c: [212, 170, 50] }, { t: '🥈', n: 'Zweiter Platz', c: [170, 170, 175] }, { t: '🥉', n: 'Dritter Platz', c: [190, 120, 70] }][i];
         if (bewertet > 3 && i === bewertet - 1) return { t: '🏮', n: 'Rote Laterne (letzter Platz)', c: [200, 60, 50] };
         return null;
+      }
+      function gaestewahl() {
+        return auswertung.slice().sort(function (a, b) { return b.punkte - a.punkte || a.wahl.laterne - b.wahl.laterne || b.gesamt - a.gesamt; });
+      }
+      function laternenTraeger() {
+        var l = auswertung.slice().sort(function (a, b) { return b.wahl.laterne - a.wahl.laterne; })[0];
+        return l && l.wahl.laterne ? l : null;
       }
       function laden() {
         meld.textContent = '';
@@ -120,7 +135,28 @@
           inhalt.lastChild.style.textAlign = 'center'; inhalt.lastChild.style.marginTop = '1rem';
           return;
         }
-        inhalt.appendChild(el('h2', '', 'Rangliste'));
+        // Gästewahl
+        var mitWahl = auswertung.filter(function (a) { return a.punkte || a.wahl.laterne; });
+        if (mitWahl.length) {
+          inhalt.appendChild(el('h2', '', 'Gästewahl'));
+          inhalt.appendChild(el('p', 'legende', 'Favoriten der Gäste: 🥇 3 Punkte · 🥈 2 · 🥉 1 · 🏮 rote Laterne = Verlierer-Stimme'));
+          gaestewahl().forEach(function (a, i) {
+            var c = el('div', 'karte wahl');
+            var kopf = el('div', 'kopf');
+            kopf.appendChild(el('span', 'platz', (i + 1) + '.'));
+            var bu = el('span', 'buchst', a.s.b); bu.style.background = a.s.farbe; kopf.appendChild(bu);
+            kopf.appendChild(el('span', 'name', a.s.name));
+            kopf.appendChild(el('span', 'gesamt', a.punkte + ' P.'));
+            c.appendChild(kopf);
+            var z = el('div', 'stimmen');
+            z.textContent = '🥇 ' + a.wahl.gold + '   🥈 ' + a.wahl.silber + '   🥉 ' + a.wahl.bronze + '   🏮 ' + a.wahl.laterne;
+            c.appendChild(z);
+            inhalt.appendChild(c);
+          });
+          var lat = laternenTraeger();
+          if (lat) inhalt.appendChild(el('p', 'legende', '🏮 Die rote Laterne der Gäste geht an ' + lat.s.name + ' (' + lat.wahl.laterne + (lat.wahl.laterne === 1 ? ' Stimme' : ' Stimmen') + ').'));
+        }
+        inhalt.appendChild(el('h2', '', 'Rangliste nach Kriterien'));
         inhalt.appendChild(el('p', 'legende', '🥇 Erster · 🥈 Zweiter · 🥉 Dritter · 🏮 Rote Laterne für den letzten Platz'));
         auswertung.forEach(function (a, i) {
           var c = el('div', 'karte');
@@ -166,7 +202,35 @@
         doc.setFontSize(10); f(GRAU);
         doc.splitTextToSize(pt(document.getElementById('wann').textContent), W - 32).forEach(function (z) { doc.text(z, R, y); y += 4.6; });
         y = Math.max(y, R + 26) + 4;
-        doc.setFontSize(8.5); f(GRAU); doc.text('Gold, Silber, Bronze für die Plätze 1–3 · L = Rote Laterne für den letzten Platz', R, y); y += 7;
+        var wahlListe = gaestewahl().filter(function (a) { return a.punkte || a.wahl.laterne; });
+        if (wahlListe.length) {
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(13); f(AKZ); doc.text('Gästewahl', R, y); y += 2;
+          doc.setDrawColor(AKZ[0], AKZ[1], AKZ[2]); doc.setLineWidth(0.4); doc.line(R, y, R + W, y); y += 5;
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); f(GRAU); doc.text('Favoriten der Gäste: Gold 3 Punkte, Silber 2, Bronze 1 · Laterne = Verlierer-Stimme', R, y); y += 6;
+          var MED = [[212, 170, 50], [170, 170, 175], [190, 120, 70], [200, 60, 50]];
+          wahlListe.forEach(function (a, i) {
+            platz(7);
+            var c = a.s.farbe.match(/\w\w/g).map(function (h) { return parseInt(h, 16); });
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); f(GRAU); doc.text((i + 1) + '.', R, y);
+            doc.setFillColor(c[0], c[1], c[2]); doc.roundedRect(R + 7, y - 3.8, 5.5, 5, 0.9, 0.9, 'F');
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(26, 18, 12); doc.text(a.s.b, R + 9.75, y - 0.2, { align: 'center' });
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); f(TEXT); doc.text(doc.splitTextToSize(pt(a.s.name), 80)[0], R + 16, y);
+            var x = R + 102;
+            [a.wahl.gold, a.wahl.silber, a.wahl.bronze, a.wahl.laterne].forEach(function (n, j) {
+              doc.setFillColor(MED[j][0], MED[j][1], MED[j][2]); doc.circle(x, y - 1.3, 1.9, 'F');
+              doc.setFont('helvetica', 'bold'); doc.setFontSize(6.5); doc.setTextColor(255, 255, 255); doc.text(j === 3 ? 'L' : String(j + 1), x, y - 0.5, { align: 'center' });
+              doc.setFont('helvetica', 'normal'); doc.setFontSize(10); f(TEXT); doc.text('× ' + n, x + 3, y); x += 13;
+            });
+            doc.setFont('helvetica', 'bold'); f(AKZ); doc.text(a.punkte + ' P.', R + W, y, { align: 'right' });
+            y += 6.5;
+          });
+          var lat = laternenTraeger();
+          if (lat) { doc.setFont('helvetica', 'italic'); doc.setFontSize(9.5); f(GRAU); doc.text(pt('Die rote Laterne der Gäste geht an ' + lat.s.name + '.'), R, y); y += 6; }
+          y += 4;
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(13); f(AKZ); doc.text('Rangliste nach Kriterien', R, y); y += 2;
+          doc.setDrawColor(AKZ[0], AKZ[1], AKZ[2]); doc.line(R, y, R + W, y); y += 5;
+        }
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); f(GRAU); doc.text('Gold, Silber, Bronze für die Plätze 1–3 · L = Rote Laterne für den letzten Platz', R, y); y += 7;
         auswertung.forEach(function (a, i) {
           var kmZeilen = 0;
           a.kommentare.forEach(function (km) { kmZeilen += doc.splitTextToSize(pt(km.name + ': ' + km.text), W - 8).length; });
