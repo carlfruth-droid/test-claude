@@ -1,0 +1,6 @@
+# Seite und Skripte immer frisch prüfen lassen, damit Änderungen sofort ankommen
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|php)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
