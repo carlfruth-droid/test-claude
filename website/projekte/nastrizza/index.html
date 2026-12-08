@@ -259,6 +259,10 @@
     .bew-feld input, .bew-feld textarea { font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.6rem; resize: vertical; }
     .bew-feld input:focus, .bew-feld textarea:focus { outline: none; border-color: var(--accent); }
     .bew-honig { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .anregungen { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; margin: 0.8rem 0 0.4rem; }
+    .anregung { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; padding: 0.7rem 0.9rem; }
+    .anregung b { font-weight: normal; color: var(--accent); display: block; }
+    .anregung p { color: var(--text); font-size: 0.93rem; line-height: 1.5; margin-top: 0.25rem; }
     .bew-liste { display: grid; gap: 0.6rem; margin-top: 1.2rem; }
     .bew-eintrag { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem 1rem; }
     .bew-eintrag .kopf { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
@@ -637,6 +641,23 @@
     <section id="bewertungen">
       <details>
       <summary><h2><span class="nr">10</span>Bewertungen &amp; Kommentare</h2></summary>
+      <h3 style="margin-top:0">Anregungen aus der Nastrizza-Küche</h3>
+      <p class="hinweis" style="margin-top:0">Zwölf Ideen vom Seitenbetreiber zum Ausprobieren. Keine Bewertungen und nicht im Sterne-Schnitt enthalten.</p>
+      <div class="anregungen">
+          <div class="anregung"><b>Die erste Nastrizzata</b><p>Drei Sorten, abwechselnd gebacken: A, B, C, A, B, C … Jede Runde kommt etwas anderes aus dem Ofen, und keiner wartet auf „seine“ Pizza. Im Planer unter 9 ist das in zwei Minuten zusammengestellt.</p></div>
+          <div class="anregung"><b>Trau dich, feucht zu belegen</b><p>Saftige Tomaten, Pilze, Crème fraîche: Der gleichmäßig dünne Boden hält das aus. Mehr Belag, mehr Geschmack, weniger Teig.</p></div>
+          <div class="anregung"><b>Kühlschrank-Inventur</b><p>Einfach im Planmodus antippen, was da ist. Aus dem halben Paprika, dem Rest Feta und der letzten Zwiebel wird oft die beste Nastrizza der Woche.</p></div>
+          <div class="anregung"><b>Nastrizza naturale über Nacht</b><p>Den Sauerteig-Teig abends kalt kneten, am nächsten Tag direkt aus dem Kühlschrank walzen. Der Geschmack lohnt das Warten.</p></div>
+          <div class="anregung"><b>Nastrolla zum Frühstück</b><p>Die Platten vom Vorabend aufrollen, im Airfryer aufbacken. Natur mit etwas Butter oder Dolce mit Zimt und Zucker.</p></div>
+          <div class="anregung"><b>Lahmacun-Art</b><p>Rohes Hackfleisch mit Zwiebel und Gewürzen hauchdünn verteilen, nach dem Backen Petersilie und ein Spritzer Zitrone drauf.</p></div>
+          <div class="anregung"><b>Wintergemüse statt Tomate</b><p>Spitzkohl in feinen Streifen, Speck und Kümmel auf Crème fraîche. Herzhaft, günstig und schnell gemacht.</p></div>
+          <div class="anregung"><b>Süß trifft salzig</b><p>Ziegenkäse, Birne und Walnüsse, nach dem Backen ein Faden Honig. Funktioniert auch als Dessert-Runde.</p></div>
+          <div class="anregung"><b>Eine Runde ganz vegan</b><p>Cashew-Creme oder vegane Crème fraîche, hauchdünne Kartoffeln, Rosmarin, Fleur de Sel. Fällt in der Abfolge niemandem als „Ersatz“ auf.</p></div>
+          <div class="anregung"><b>Calzone am Stück</b><p>Die Bahn einfach 70 cm lang lassen, eine Hälfte belegen, zuklappen. Die gleiche Maschine, ein ganz anderes Ergebnis.</p></div>
+          <div class="anregung"><b>Gemüse vom Sparschäler</b><p>Karotte, Zucchini oder Spargel in lange, hauchdünne Bänder ziehen. Sie garen in den 3–5 Minuten perfekt und sehen toll aus.</p></div>
+          <div class="anregung"><b>Alle an die Kurbel</b><p>Kinder und Gäste drehen den Teig selbst durch die Nudelmaschine und belegen ihren eigenen Streifen. So wird der Abend zum Mitmach-Abend.</p></div>
+      </div>
+      <h3>Eure Bewertungen</h3>
       <div class="bew-kopf" id="bw-kopf"></div>
       <form class="karte bew-form" id="bw-form" novalidate>
         <div class="bew-sterne" role="radiogroup" aria-label="Deine Bewertung">
