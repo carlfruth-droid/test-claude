@@ -620,7 +620,7 @@
           <label>Gäste<input type="number" id="e-gaeste" min="1" max="60" value="6"></label>
           <label>Erste Nastrizza um<input type="time" id="e-start" value="19:00"></label>
           <label>Nastrizze gleichzeitig auf dem Stein<select id="e-batch"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
-          <label>Extra-Pause nach jedem Backgang<select id="e-pause"><option value="0" selected>keine</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option></select></label>
+          <label>Extra-Pause nach jedem Backgang<select id="e-pause"><option value="0">keine</option><option value="2">2 min</option><option value="5" selected>5 min</option><option value="10">10 min</option></select></label>
         </div>
         <div class="fuehrung" role="group" aria-label="Teigart" style="margin-top:0.8rem">
           <button type="button" data-ea="hefe" aria-pressed="true">Hefeteig</button>
@@ -1220,7 +1220,7 @@
 
       var ev = speicher('nastrizzata') || {};
       var E = { opt: ev.opt || { ablauf: true, einkauf: false, zeit: false }, gaeste: ev.gaeste || 6, start: ev.start || '19:00', batch: ev.batch || 1,
-        pauseB: ev.pauseB || 0, f: ev.f || 'kurz', art: ev.art === 'sauer' ? 'sauer' : 'hefe',
+        pauseB: ev.version === 2 && ev.pauseB !== undefined ? ev.pauseB : 5, version: 2, f: ev.f || 'kurz', art: ev.art === 'sauer' ? 'sauer' : 'hefe',
         gaenge: Array.isArray(ev.gaenge) ? ev.gaenge.filter(function (g) { return g && BT[bw(g.b)]; }) : [],
         folge: Array.isArray(ev.folge) ? ev.folge : [], manuell: !!ev.manuell };
       var uidZaehler = 0;
@@ -1798,7 +1798,7 @@
           m.textContent = 'PDF erstellt: nastrizzata-plan.pdf';
         }).catch(function () { m.textContent = 'PDF konnte nicht erstellt werden.'; });
       });
-      document.getElementById('e-leeren').addEventListener('click', function () { E.gaenge = []; sichern(); zeichneEvent(); });
+      document.getElementById('e-leeren').addEventListener('click', function () { E.pauseB = 5; document.getElementById('e-pause').value = '5'; E.gaenge = []; sichern(); zeichneEvent(); });
       zeichneEvent();
 
       var gespeicherteDiaet = speicher('nastrizza-diaet');
