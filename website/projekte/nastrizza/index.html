@@ -269,6 +269,12 @@
     .bew-eintrag .wer { color: var(--text); }
     .bew-eintrag .wann { color: var(--muted); font-size: 0.82rem; }
     .bew-eintrag p { margin-top: 0.35rem; white-space: pre-line; overflow-wrap: anywhere; }
+    .sv-form { display: grid; gap: 0.7rem; }
+    .sv-ort { display: flex; flex-direction: column; gap: 0.25rem; color: var(--muted); font-size: 0.9rem; }
+    .sv-ort input, .sv-form .eformular input { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.55rem; }
+    #sv-links { display: grid; gap: 0.5rem; }
+    #sv-links div { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.75rem; overflow-wrap: anywhere; font-size: 0.92rem; }
+    #sv-links b { font-weight: normal; color: var(--accent); display: block; font-size: 0.85rem; }
     .aktionen { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
 
     @media print {
@@ -635,6 +641,24 @@
           <button type="button" id="e-leeren">Abfolge leeren</button>
         </div>
         <p id="e-meldung" class="hinweis" aria-live="polite"></p>
+
+        <h3>Speichern &amp; versenden</h3>
+        <p class="hinweis" style="margin-top:0">Du bekommst per E-Mail den Plan als PDF, eine Einladung zum Weiterschicken
+          und den Link, mit dem deine Gäste jede Nastrizza nach fünf Kriterien bewerten. Mit deinem Gastgeber-Link siehst du die Gesamtbewertung.</p>
+        <form class="karte sv-form" id="sv-form" novalidate>
+          <div class="eformular">
+            <label>Dein Name<input type="text" id="sv-name" maxlength="60" autocomplete="name" required></label>
+            <label>Deine E-Mail<input type="email" id="sv-email" maxlength="120" autocomplete="email" required></label>
+            <label>Datum<input type="date" id="sv-datum" required></label>
+            <label>Uhrzeit<input type="time" id="sv-zeit" required></label>
+          </div>
+          <label class="sv-ort">Wo findet die Nastrizzata statt?<input type="text" id="sv-ort" maxlength="120" placeholder="z. B. bei uns im Garten, Musterstraße 1" required></label>
+          <label class="bew-honig" aria-hidden="true">Webseite<input type="text" id="sv-webseite" tabindex="-1" autocomplete="off"></label>
+          <div class="aktionen" style="margin-top:0.2rem"><button type="submit" class="primaer" id="sv-los">Speichern &amp; per E-Mail schicken</button></div>
+          <p class="hinweis" id="sv-meldung" aria-live="polite"></p>
+          <div id="sv-links" hidden></div>
+          <p class="hinweis" style="font-size:0.82rem">Name, Datum, Ort und die Sorten werden gespeichert, damit deine Gäste bewerten können. Die E-Mail-Adresse wird nur für den Versand genutzt und den Gästen nicht angezeigt.</p>
+        </form>
       </div>
       </details>
     </section>
@@ -1648,6 +1672,95 @@
         }
         return doc;
       }
+      // ---------- Speichern & versenden ----------
+      function erzeugeEinladung(lib, logo, info) {
+        var doc = new lib.jsPDF({ unit: 'mm', format: 'a4' });
+        var B = 210, R = 22, W = B - 2 * R, y = 24, AKZ = [196, 106, 52], GRAU = [110, 104, 96], TEXT = [30, 28, 26];
+        function f(c) { doc.setTextColor(c[0], c[1], c[2]); }
+        if (logo) { doc.addImage(logo, 'JPEG', B / 2 - 25, y, 50, 50); y += 60; }
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(12); f(AKZ); doc.text('EINLADUNG ZUR', B / 2, y, { align: 'center' }); y += 11;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(32); f(TEXT); doc.text('Nastrizzata', B / 2, y, { align: 'center' }); y += 10;
+        doc.setFont('helvetica', 'italic'); doc.setFontSize(12); f(AKZ); doc.text('Pizza in strisce. Croccante sempre.', B / 2, y, { align: 'center' }); y += 14;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(13); f(TEXT);
+        doc.text(pdfText(info.gastgeber + ' lädt dich ein'), B / 2, y, { align: 'center' }); y += 12;
+        doc.setDrawColor(AKZ[0], AKZ[1], AKZ[2]); doc.setLineWidth(0.4); doc.line(R + 30, y - 5, B - R - 30, y - 5);
+        [['Wann', info.tag + ', ' + info.zeit + ' Uhr'], ['Wo', info.ort]].forEach(function (z) {
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(10); f(GRAU); doc.text(z[0].toUpperCase(), B / 2, y, { align: 'center' }); y += 6;
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(14); f(TEXT);
+          doc.splitTextToSize(pdfText(z[1]), W).forEach(function (t) { doc.text(t, B / 2, y, { align: 'center' }); y += 6.5; });
+          y += 4;
+        });
+        y += 2; doc.setFont('helvetica', 'bold'); doc.setFontSize(10); f(GRAU); doc.text('AUF DEM PROGRAMM', B / 2, y, { align: 'center' }); y += 7;
+        planDaten.sorten.forEach(function (so) {
+          var c = so.farbe.match(/\w\w/g).map(function (h) { return parseInt(h, 16); });
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(12);
+          var t = pdfText(so.name), tw = doc.getTextWidth(t), x0 = B / 2 - (tw + 8) / 2;
+          doc.setFillColor(c[0], c[1], c[2]); doc.roundedRect(x0, y - 4, 5.5, 5, 0.9, 0.9, 'F');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(26, 18, 12); doc.text(so.b, x0 + 2.75, y - 0.3, { align: 'center' });
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(12); f(TEXT); doc.text(t, x0 + 8, y); y += 7;
+        });
+        y += 6; doc.setFont('helvetica', 'normal'); doc.setFontSize(11); f(TEXT);
+        doc.text('Bewerte jede Nastrizza mit diesem Link:', B / 2, y, { align: 'center' }); y += 6.5;
+        doc.setFontSize(11); f(AKZ);
+        var lw = doc.getTextWidth(info.gastLink); doc.textWithLink(info.gastLink, B / 2 - lw / 2, y, { url: info.gastLink }); y += 10;
+        doc.setFontSize(8.5); f(GRAU); doc.text('Rezept & Planer: fruthzeug.de/projekte/nastrizza', B / 2, 285, { align: 'center' });
+        return doc;
+      }
+      function b64(doc) { return doc.output('datauristring').split(',')[1]; }
+      (function () {
+        var f = document.getElementById('sv-form'); if (!f) return;
+        var gespeichert = speicher('nastrizza-gastgeber') || {};
+        if (gespeichert.name) document.getElementById('sv-name').value = gespeichert.name;
+        if (gespeichert.email) document.getElementById('sv-email').value = gespeichert.email;
+        document.getElementById('sv-zeit').value = E.start;
+        document.getElementById('sv-zeit').addEventListener('change', function (ev) {
+          if (ev.target.value) { E.start = ev.target.value; document.getElementById('e-start').value = E.start; sichern(); zeichneEvent(); }
+        });
+        document.getElementById('e-start').addEventListener('change', function () { document.getElementById('sv-zeit').value = E.start; });
+        f.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var m = document.getElementById('sv-meldung'), knopf = document.getElementById('sv-los');
+          var name = document.getElementById('sv-name').value.trim(), email = document.getElementById('sv-email').value.trim(),
+              datum = document.getElementById('sv-datum').value, zeit = document.getElementById('sv-zeit').value || E.start,
+              ort = document.getElementById('sv-ort').value.trim();
+          if (!planDaten || !E.gaenge.length) { m.textContent = 'Erst Sorten in die Nastrizzata aufnehmen.'; return; }
+          if (!name || !email || !datum || !ort) { m.textContent = 'Bitte Name, E-Mail, Datum und Ort ausfüllen.'; return; }
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { m.textContent = 'Bitte eine gültige E-Mail-Adresse angeben.'; return; }
+          speicher('nastrizza-gastgeber', { name: name, email: email });
+          knopf.disabled = true; m.textContent = 'Wird gespeichert …';
+          function post(daten) {
+            return fetch('nastrizzata.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(daten) })
+              .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.fehler || 'Fehler'); return d; }); });
+          }
+          var info = null;
+          post({ aktion: 'anlegen', gastgeber: name, email: email, datum: datum, zeit: zeit, ort: ort, webseite: document.getElementById('sv-webseite').value,
+                 sorten: planDaten.sorten.map(function (so) { return { b: so.b, farbe: so.farbe, name: so.name, zusatz: so.zusatz, n: so.n }; }) })
+            .then(function (d) {
+              info = d; m.textContent = 'PDFs werden erstellt …';
+              return Promise.all([ladeJsPdf(), ladeLogo()]);
+            })
+            .then(function (x) {
+              var altOpt = E.opt; E.opt = { ablauf: true, einkauf: true, zeit: true };
+              var plan = erzeugePdf(x[0], x[1]); E.opt = altOpt;
+              var tag = new Date(datum + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+              var einl = erzeugeEinladung(x[0], x[1], { gastgeber: name, tag: tag, zeit: zeit, ort: ort, gastLink: info.gastLink });
+              m.textContent = 'E-Mail wird verschickt …';
+              return post({ aktion: 'versenden', e: info.id, k: info.schluessel, plan_pdf: b64(plan), einladung_pdf: b64(einl) });
+            })
+            .then(function (d) {
+              knopf.disabled = false;
+              m.textContent = d.mail ? 'Gespeichert und an ' + email + ' geschickt. Schau auch im Spam-Ordner nach.' : 'Gespeichert, aber die E-Mail konnte nicht verschickt werden. Die Links stehen hier:';
+              var l = document.getElementById('sv-links'); l.hidden = false; l.innerHTML = '';
+              [['Link für deine Gäste (zum Bewerten)', info.gastLink], ['Dein Gastgeber-Link (nur für dich)', info.gastgeberLink]].forEach(function (z) {
+                var div = document.createElement('div'); var b = document.createElement('b'); b.textContent = z[0]; div.appendChild(b);
+                var a = document.createElement('a'); a.href = z[1]; a.textContent = z[1]; a.target = '_blank'; a.rel = 'noopener'; div.appendChild(a);
+                l.appendChild(div);
+              });
+            })
+            .catch(function (err) { knopf.disabled = false; m.textContent = err.message || 'Das hat nicht geklappt.'; });
+        });
+      })();
+
       document.getElementById('e-druck').addEventListener('click', function () {
         var m = document.getElementById('e-meldung');
         if (!planDaten) return;
