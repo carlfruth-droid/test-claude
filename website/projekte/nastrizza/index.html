@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#141210">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Nastrizza – Pizza in Streifen. Croccante sempre.">
-  <meta property="og:description" content="Hauchdünne Pizza-Streifen aus der Nudelmaschine, dazu Nastrolla aus den übrigen Platten. Rezept, Teigrechner und Ideen zum Belegen und Füllen.">
+  <meta property="og:description" content="Gleichmäßig dünner Boden aus der Nudelmaschine: feucht belegen ohne Durchweichen – mehr Belag, mehr Geschmack, weniger Teig. Dazu Nastrolla aus den übrigen Platten. Rezept, Teigrechner und Ideen zum Belegen und Füllen.">
   <meta property="og:url" content="https://fruthzeug.de/projekte/nastrizza/">
   <meta property="og:image" content="https://fruthzeug.de/projekte/nastrizza/vorschau.jpg">
   <meta property="og:image:width" content="1200">
@@ -47,6 +47,13 @@
     .claim .hot { color: var(--accent); }
     .lead { margin: 1.6rem auto 0; max-width: 36rem; }
 
+    .besonders { margin: 1.8rem auto 0; max-width: 36rem; text-align: left; background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 14px; padding: 1.1rem 1.2rem; }
+    .besonders-titel { color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 0.4rem; }
+    .besonders b { font-weight: normal; color: var(--accent); }
+    .drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.9rem; text-align: center; }
+    .drei > div { border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.4rem; }
+    .drei b { display: block; color: var(--text); font-size: 1.02rem; }
+    .drei span { display: block; color: var(--muted); font-size: 0.8rem; line-height: 1.3; margin-top: 0.15rem; }
     .teilen { margin-top: 1.4rem; display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
     button, .knopf {
       font: inherit; font-size: 0.95rem; cursor: pointer;
@@ -265,6 +272,18 @@
         Der Teig ist ein ganz normaler Pizzateig. Belegt wird mit allem, was der Kühlschrank hergibt.
         Hier steht alles, was du zum Nachmachen brauchst.
       </p>
+      <div class="besonders">
+        <div class="besonders-titel">Was Nastrizza einzigartig macht</div>
+        <p>
+          Der große Unterschied zu Pizza, Pinsa und Co.: Der Boden ist überall <b>gleichmäßig dünn</b>, etwa 1,8 mm aus der Nudelmaschine.
+          Es gibt keine dünnen Stellen, an denen er durchweicht. Deshalb darf eine Nastrizza auch <b>feucht belegt</b> werden.
+        </p>
+        <div class="drei">
+          <div><b>Mehr Belag</b><span>auch saftig und feucht</span></div>
+          <div><b>Mehr Geschmack</b><span>der Belag steht im Mittelpunkt</span></div>
+          <div><b>Weniger Teig</b><span>und trotzdem knusprig</span></div>
+        </div>
+      </div>
       <div class="teilen">
         <button class="primaer" id="teilen-btn" type="button">Link teilen</button>
         <button id="drucken-btn" type="button">Rezept drucken</button>
