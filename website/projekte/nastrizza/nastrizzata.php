@@ -102,13 +102,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if ($k !== '') {
         if (!preg_match('/^[a-f0-9]{32}$/', $k) || !hash_equals($d['schluessel'], hash('sha256', $k))) antwort(['fehler' => 'Der Gastgeber-Link stimmt nicht.'], 403);
         $o = oeffentlich($d);
-        $o['bewertungen'] = array_values(array_map(function ($b) { return ['name' => $b['name'], 'zeit' => $b['zeit'], 'werte' => $b['werte']]; }, $d['bewertungen'] ?? []));
+        $o['bewertungen'] = array_values(array_map(function ($b) { return ['name' => $b['name'], 'zeit' => $b['zeit'], 'werte' => $b['werte'], 'platz' => $b['platz'] ?? new stdClass()]; }, (array) ($d['bewertungen'] ?? [])));
         antwort($o);
     }
     $o = oeffentlich($d);
     $gast = (string) ($_GET['gast'] ?? '');
     $bew = (array) ($d['bewertungen'] ?? []);
-    if (preg_match('/^[a-f0-9]{16}$/', $gast) && isset($bew[$gast])) $o['meine'] = ['name' => $bew[$gast]['name'], 'werte' => $bew[$gast]['werte']];
+    if (preg_match('/^[a-f0-9]{16}$/', $gast) && isset($bew[$gast])) $o['meine'] = ['name' => $bew[$gast]['name'], 'werte' => $bew[$gast]['werte'], 'platz' => $bew[$gast]['platz'] ?? new stdClass()];
     $o['anzahlGaeste'] = count($bew);
     antwort($o);
 }
@@ -191,8 +191,9 @@ if ($aktion === 'bewerten') {
     $name = einzeilig($ein['name'] ?? '', 40);
     if ($name === '') antwort(['fehler' => 'Bitte deinen Namen angeben.'], 400);
     $werteEin = is_array($ein['werte'] ?? null) ? $ein['werte'] : [];
+    $platzEin = is_array($ein['platz'] ?? null) ? $ein['platz'] : [];
 
-    $ergebnis = aendern($id, function ($d) use ($gast, $name, $werteEin) {
+    $ergebnis = aendern($id, function ($d) use ($gast, $name, $werteEin, $platzEin) {
         if (!$d) return null;
         $buchst = array_column($d['sorten'], 'b');
         $werte = [];
@@ -206,7 +207,13 @@ if ($aktion === 'bewerten') {
         }
         $bew = (array) ($d['bewertungen'] ?? []);
         if (!isset($bew[$gast]) && count($bew) >= MAX_GAESTE) return null;
-        $bew[$gast] = ['name' => $name, 'zeit' => time(), 'werte' => (object) $werte];
+        // Favoriten und Verlierer des Gastes: jedes Symbol höchstens einmal, jede Sorte höchstens ein Symbol
+        $platz = []; $vergeben = [];
+        foreach (['gold', 'silber', 'bronze', 'laterne'] as $sym) {
+            $b = (string) ($platzEin[$sym] ?? '');
+            if ($b !== '' && in_array($b, $buchst, true) && !isset($vergeben[$b])) { $platz[$sym] = $b; $vergeben[$b] = 1; }
+        }
+        $bew[$gast] = ['name' => $name, 'zeit' => time(), 'werte' => (object) $werte, 'platz' => (object) $platz];
         $d['bewertungen'] = $bew;
         return $d;
     });
